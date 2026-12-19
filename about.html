@@ -65,7 +65,7 @@
     <h2>How it works under the hood</h2>
     <ol>
       <li><strong>Images:</strong> your image is decoded locally. Small images are enlarged up to about 1400 px on the long side so the letters are big enough for Tesseract; transparent PNGs are flattened onto white; a screenshot with a dark background is inverted automatically so the engine sees dark ink on paper.</li>
-      <li><strong>PDFs:</strong> pdf.js opens the file in the tab and checks each page for embedded text. Pages with a real text layer are read directly. Scanned pages are rendered to a high-resolution canvas (≈150 DPI) and sent to OCR. Each page is processed one at a time.</li>
+      <li><strong>PDFs:</strong> pdf.js opens the file in the tab and checks each page for embedded text. Pages with a real text layer are read directly. Scanned pages are rendered to a high-resolution canvas (≈200 DPI) and sent to OCR. Each page is processed one at a time.</li>
       <li><strong>OCR:</strong> Tesseract.js runs Tesseract’s LSTM model in a Web Worker via WebAssembly, entirely on your CPU. The engine and the language pack you choose (a few megabytes) are downloaded once from jsDelivr and cached in your browser.</li>
       <li><strong>Output:</strong> you get an editable text box per page, a confidence score, one-click copy, and .txt / Markdown downloads.</li>
     </ol>

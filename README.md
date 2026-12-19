@@ -11,7 +11,7 @@ TextOrbit extracts editable text from images, screenshots and multi-page scanned
 - **Input:** drag & drop, file picker, or clipboard paste (`Ctrl/⌘ + V`). Images: PNG, JPG, WebP, GIF, BMP, AVIF. Documents: multi-page scanned PDFs (any page count). Up to 100 MB.
 - **Languages:** all 102 Tesseract language packs, including English, Korean, Japanese, Chinese (Simplified & Traditional), Spanish, French, German, Italian, Portuguese, Russian, Arabic, Hindi, Vietnamese, Thai, Turkish, Polish, Dutch, Swedish, Ukrainian and Indonesian. Optional second language for mixed documents (e.g. Korean + English).
 - **Pre-processing:** small images are upscaled (to ~1400 px long side, max 2.5×; capped at 4200 px), transparent PNGs are flattened onto white, and dark-background screenshots are detected and inverted automatically.
-- **PDF:** `pdf.js` opens the file locally; pages that already have an embedded text layer are read directly, scanned pages are rendered at ≈150 DPI and OCRed one by one, with no page limit.
+- **PDF:** `pdf.js` opens the file locally; pages that already have an embedded text layer are read directly, scanned pages are rendered at ≈200 DPI and OCRed one by one, with no page limit.
 - **Output:** editable text box per page, confidence badge per page (warns below 70%), word/character/time statistics, one-click copy, `.txt` and Markdown (`.md`) download.
 - **First run:** downloads the OCR engine + the language pack(s) you choose (typically 2–10 MB) from jsDelivr with a visible progress bar; they are cached in the browser (IndexedDB) for later visits.
 - **Privacy:** no analytics, no cookies, no ads, no accounts. The only network requests are static site files plus the one-time engine/language downloads.
@@ -46,7 +46,7 @@ assets/og-image.png     1200×630 social preview
 assets/vendor/          Bundled pdf.js 5.7.284 (pdf.min.mjs, pdf.worker.min.mjs)
 robots.txt, sitemap.xml, .nojekyll
 tests/make_fixtures.py  Generates the synthetic English / Korean / PDF fixtures
-tests/fixtures/         sample-en.png, sample-ko.png, sample-scan.pdf
+tests/fixtures/         sample-en.png, sample-ko.png, sample-dark.png, sample-scan.pdf, sample-text.pdf
 tests/e2e.py            Local end-to-end test (headless Chromium + real OCR)
 tests/test_live.py      Live smoke test against GitHub Pages
 ```
