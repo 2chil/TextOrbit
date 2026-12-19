@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FAQ — TextOrbit Free On-Device OCR (Images &amp; Scanned PDFs)</title>
+<meta name="description" content="Answers about TextOrbit's free browser OCR: privacy, accuracy, supported languages, multi-page PDFs, licensing, offline use, handwriting and the planned Pro upgrade." />
+<link rel="canonical" href="https://2chil.github.io/TextOrbit/faq.html" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#06100c" />
+<meta property="og:site_name" content="TextOrbit" />
+<meta property="og:title" content="FAQ — TextOrbit Free On-Device OCR" />
+<meta property="og:description" content="Privacy, accuracy, languages, PDFs, licensing and Pro — everything about TextOrbit answered." />
+<meta property="og:url" content="https://2chil.github.io/TextOrbit/faq.html" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://2chil.github.io/TextOrbit/assets/og-image.png" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "Is TextOrbit really free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. OCR for images and PDFs is free and unlimited, with no sign-up, no watermark and no daily quota. The OCR engine runs on your own device, so there is no server cost per page. An optional Pro upgrade with batch and searchable-PDF features is planned for $9 one-time, but it is not on sale yet." } },
+    { "@type": "Question", "name": "Are my images or PDFs uploaded to a server?", "acceptedAnswer": { "@type": "Answer", "text": "No. Your file is decoded, rendered and recognized entirely inside your browser tab. TextOrbit has no server that receives documents. The only network requests are the static site files, the one-time download of the open-source OCR engine from jsDelivr and the language pack you choose from jsDelivr. None of them contains your file. Open your browser's Network tab while it runs to see for yourself." } },
+    { "@type": "Question", "name": "Which languages can TextOrbit read?", "acceptedAnswer": { "@type": "Answer", "text": "102 Tesseract languages, including English, Korean, Japanese, Chinese (Simplified and Traditional), Spanish, French, German, Italian, Portuguese, Russian, Arabic, Hindi, Vietnamese, Thai, Turkish, Polish, Dutch, Swedish, Ukrainian, Indonesian and more. You can add an optional second language for mixed-language documents such as Korean + English." } },
+    { "@type": "Question", "name": "Does it work with scanned PDFs?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Scanned (image-only) PDFs are rendered page by page locally with pdf.js and each page is OCRed on your device. If a PDF page already contains real embedded text, TextOrbit reads that text layer directly instead of running OCR, which is faster and more accurate." } },
+    { "@type": "Question", "name": "Is there a page or file limit?", "acceptedAnswer": { "@type": "Answer", "text": "There is no page limit and no daily usage limit. Each run handles one file, and a PDF can contain any number of pages. Files up to 100 MB are accepted. The practical limit is your device's memory and speed, especially for very long PDFs." } },
+    { "@type": "Question", "name": "How accurate is the OCR?", "acceptedAnswer": { "@type": "Answer", "text": "For clean, high-contrast printed text — screenshots, scanned documents, PDFs and sharp photos — Tesseract's LSTM models are usually very accurate. Accuracy drops with blurry photos, rotated or curved pages, decorative fonts, very small text, low contrast and handwriting. TextOrbit upscales small images, inverts dark-mode screenshots and shows a confidence score so you can spot weak results." } },
+    { "@type": "Question", "name": "Does it read handwriting?", "acceptedAnswer": { "@type": "Answer", "text": "Not reliably. Tesseract is an engine for printed text; handwriting recognition is not its strength. Handwritten notes may be partially recognized or not at all." } },
+    { "@type": "Question", "name": "Which image formats are supported?", "acceptedAnswer": { "@type": "Answer", "text": "PNG, JPG/JPEG, WebP, GIF (first frame), BMP and AVIF images, plus PDF files. Transparent PNGs are flattened onto a white background before recognition." } },
+    { "@type": "Question", "name": "Can I use the extracted text commercially?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. TextOrbit uses Tesseract.js, Tesseract language data and pdf.js, all under the Apache-2.0 license, which permits commercial use. The text you extract is yours. Make sure you have the rights to the original document." } },
+    { "@type": "Question", "name": "Why does the first run take longer?", "acceptedAnswer": { "@type": "Answer", "text": "The first time you OCR in a language, your browser downloads the OCR engine and that language pack from jsDelivr — typically a few megabytes. They are cached on your device, so later runs and other files in the same language start almost instantly. A second language adds its own one-time download." } },
+    { "@type": "Question", "name": "Does TextOrbit work offline?", "acceptedAnswer": { "@type": "Answer", "text": "After the page and the language pack you need are cached, the OCR itself runs locally and works without a connection. The very first visit needs internet access to load the engine and language pack." } },
+    { "@type": "Question", "name": "Which OCR engine and license does TextOrbit use?", "acceptedAnswer": { "@type": "Answer", "text": "TextOrbit runs Tesseract.js 7 (Apache-2.0), a WebAssembly port of the Tesseract OCR engine (Apache-2.0), with Tesseract LSTM language data. PDF pages are rendered with pdf.js (Apache-2.0), bundled locally. No proprietary or non-commercial models are used." } },
+    { "@type": "Question", "name": "What is TextOrbit Pro and how much will it cost?", "acceptedAnswer": { "@type": "Answer", "text": "Pro is a planned one-time $9 lifetime upgrade for batch workflows: process many files or folders at once and download a ZIP of .txt/.md results, export a searchable PDF with an invisible OCR text layer, and use layout cleanup such as removing line breaks or tidying simple tables. It is not on sale yet; the free tool stays free and unlimited." } },
+    { "@type": "Question", "name": "Where is my data stored?", "acceptedAnswer": { "@type": "Answer", "text": "Your file never leaves the tab and is discarded when you process another file or close the page. The browser stores downloaded engine and language files in its local cache (Tesseract.js uses IndexedDB) so they do not need to be downloaded again. TextOrbit sets no tracking cookies and runs no analytics." } },
+    { "@type": "Question", "name": "How do I report a problem or request a feature?", "acceptedAnswer": { "@type": "Answer", "text": "Open an issue on GitHub at github.com/2chil/TextOrbit/issues. Tell us the language, file type and what the result looked like — that helps us improve accuracy." } }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="TextOrbit home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#06100c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>
+      </span>
+      <span>Text<em>Orbit</em></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#why">Why TextOrbit</a>
+      <a href="index.html#pro">Pro</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="index.html#tool" class="nav-cta">Extract text</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero">
+    <div class="container-narrow">
+      <h1>Frequently asked questions</h1>
+      <p>Everything about privacy, accuracy, languages, PDFs, licensing and the planned Pro upgrade.</p>
+    </div>
+  </section>
+
+  <article class="prose container-narrow" style="padding-bottom:30px">
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>Is TextOrbit really free?</summary>
+        <div class="faq-a"><p>Yes. OCR for images and PDFs is free and unlimited, with no sign-up, no watermark and no daily quota. The OCR engine runs on your own device, so there is no server cost per page. An optional Pro upgrade with batch and searchable-PDF features is planned for $9 one-time, but it is not on sale yet.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Are my images or PDFs uploaded to a server?</summary>
+        <div class="faq-a"><p>No. Your file is decoded, rendered and recognized entirely inside your browser tab. TextOrbit has no server that receives documents. The only network requests are the static site files, the one-time download of the open-source OCR engine from jsDelivr and the language pack you choose from jsDelivr. None of them contains your file. Open your browser’s Network tab while it runs to see for yourself.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Which languages can TextOrbit read?</summary>
+        <div class="faq-a"><p>102 Tesseract languages, including English, Korean, Japanese, Chinese (Simplified and Traditional), Spanish, French, German, Italian, Portuguese, Russian, Arabic, Hindi, Vietnamese, Thai, Turkish, Polish, Dutch, Swedish, Ukrainian, Indonesian and more. You can add an optional second language for mixed-language documents such as Korean + English.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Does it work with scanned PDFs?</summary>
+        <div class="faq-a"><p>Yes. Scanned (image-only) PDFs are rendered page by page locally with pdf.js and each page is OCRed on your device. If a PDF page already contains real embedded text, TextOrbit reads that text layer directly instead of running OCR, which is faster and more accurate.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Is there a page or file limit?</summary>
+        <div class="faq-a"><p>There is no page limit and no daily usage limit. Each run handles one file, and a PDF can contain any number of pages. Files up to 100 MB are accepted. The practical limit is your device’s memory and speed, especially for very long PDFs.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>How accurate is the OCR?</summary>
+        <div class="faq-a"><p>For clean, high-contrast printed text — screenshots, scanned documents, PDFs and sharp photos — Tesseract’s LSTM models are usually very accurate. Accuracy drops with blurry photos, rotated or curved pages, decorative fonts, very small text, low contrast and handwriting. TextOrbit upscales small images, inverts dark-mode screenshots and shows a confidence score so you can spot weak results.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Does it read handwriting?</summary>
+        <div class="faq-a"><p>Not reliably. Tesseract is an engine for printed text; handwriting recognition is not its strength. Handwritten notes may be partially recognized or not at all.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Which image formats are supported?</summary>
+        <div class="faq-a"><p>PNG, JPG/JPEG, WebP, GIF (first frame), BMP and AVIF images, plus PDF files. Transparent PNGs are flattened onto a white background before recognition.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Can I use the extracted text commercially?</summary>
+        <div class="faq-a"><p>Yes. TextOrbit uses Tesseract.js, Tesseract language data and pdf.js, all under the Apache-2.0 license, which permits commercial use. The text you extract is yours. Make sure you have the rights to the original document.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Why does the first run take longer?</summary>
+        <div class="faq-a"><p>The first time you OCR in a language, your browser downloads the OCR engine and that language pack from jsDelivr — typically a few megabytes. They are cached on your device, so later runs and other files in the same language start almost instantly. A second language adds its own one-time download.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Does TextOrbit work offline?</summary>
+        <div class="faq-a"><p>After the page and the language pack you need are cached, the OCR itself runs locally and works without a connection. The very first visit needs internet access to load the engine and language pack.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Which OCR engine and license does TextOrbit use?</summary>
+        <div class="faq-a"><p>TextOrbit runs <a href="https://github.com/naptha/tesseract.js" rel="noopener">Tesseract.js 7</a> (Apache-2.0), a WebAssembly port of the Tesseract OCR engine (Apache-2.0), with Tesseract LSTM language data. PDF pages are rendered with <a href="https://mozilla.github.io/pdf.js/" rel="noopener">pdf.js</a> (Apache-2.0), bundled locally. No proprietary or non-commercial models are used. See <a href="THIRD_PARTY_LICENSES.md">third-party licenses</a>.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>What is TextOrbit Pro and how much will it cost?</summary>
+        <div class="faq-a"><p>Pro is a planned one-time $9 lifetime upgrade for batch workflows: process many files or folders at once and download a ZIP of .txt/.md results, export a searchable PDF with an invisible OCR text layer, and use layout cleanup such as removing line breaks or tidying simple tables. It is not on sale yet; the free tool stays free and unlimited.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Where is my data stored?</summary>
+        <div class="faq-a"><p>Your file never leaves the tab and is discarded when you process another file or close the page. The browser stores downloaded engine and language files in its local cache (Tesseract.js uses IndexedDB) so they do not need to be downloaded again. TextOrbit sets no tracking cookies and runs no analytics.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>How do I report a problem or request a feature?</summary>
+        <div class="faq-a"><p>Open an issue on GitHub at <a href="https://github.com/2chil/TextOrbit/issues" rel="noopener">github.com/2chil/TextOrbit/issues</a>. Tell us the language, file type and what the result looked like — that helps us improve accuracy.</p></div>
+      </details>
+    </div>
+
+    <div class="note" style="margin-top:26px">
+      <strong>Still have a question?</strong> Try the tool on the <a href="index.html#tool">home page</a>, or <a href="https://github.com/2chil/TextOrbit/issues" rel="noopener">ask on GitHub</a>.
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="TextOrbit home">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#06100c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></span>
+          <span>Text<em>Orbit</em></span>
+        </a>
+        <p>Free, private, in-browser OCR for images and scanned PDFs. Your documents stay on your device.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Tool</h4>
+          <ul>
+            <li><a href="index.html#tool">Image &amp; PDF OCR</a></li>
+            <li><a href="index.html#how">How it works</a></li>
+            <li><a href="index.html#pro">Pro — coming soon</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <ul>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="about.html">About TextOrbit</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Project</h4>
+          <ul>
+            <li><a href="https://github.com/2chil/TextOrbit" rel="noopener">GitHub</a></li>
+            <li><a href="https://github.com/2chil/TextOrbit/issues" rel="noopener">Feedback</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 TextOrbit. Free to use, no account required.</span>
+      <span class="credits">OCR: <a href="https://github.com/naptha/tesseract.js" rel="noopener">Tesseract.js</a> · Apache-2.0 · PDF: <a href="https://mozilla.github.io/pdf.js/" rel="noopener">pdf.js</a> · Apache-2.0</span>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){var t=document.getElementById('navToggle'),n=document.getElementById('siteNav');if(t&&n){t.addEventListener('click',function(){var o=n.classList.toggle('open');t.setAttribute('aria-expanded',String(o));});n.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){n.classList.remove('open');t.setAttribute('aria-expanded','false');});});}})();
+</script>
+</body>
+</html>

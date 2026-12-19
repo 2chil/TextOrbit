@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TextOrbit — Free Image to Text OCR, 100% in Your Browser (No Upload)</title>
+<meta name="description" content="Extract editable text from images, screenshots and multi-page scanned PDFs in your browser. 102 languages including English, Korean, Japanese and Chinese. No upload, no sign-up, no limits. Free & unlimited, commercial use OK." />
+<link rel="canonical" href="https://2chil.github.io/TextOrbit/" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="theme-color" content="#06100c" />
+<meta property="og:site_name" content="TextOrbit" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="TextOrbit — Free Image to Text OCR, 100% in Your Browser" />
+<meta property="og:description" content="Turn photos, screenshots and scanned PDFs into editable text. 102 languages, multi-page PDF, no upload, no sign-up, no daily limit." />
+<meta property="og:url" content="https://2chil.github.io/TextOrbit/" />
+<meta property="og:image" content="https://2chil.github.io/TextOrbit/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="TextOrbit — Free Image to Text OCR, 100% in Your Browser" />
+<meta name="twitter:description" content="Turn photos, screenshots and scanned PDFs into editable text. 102 languages, multi-page PDF, no upload, no sign-up, no daily limit." />
+<meta name="twitter:image" content="https://2chil.github.io/TextOrbit/assets/og-image.png" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "TextOrbit",
+      "url": "https://2chil.github.io/TextOrbit/",
+      "description": "Free in-browser OCR: extract text from images and scanned PDFs without uploading."
+    },
+    {
+      "@type": "WebApplication",
+      "name": "TextOrbit — Image & PDF to Text OCR",
+      "url": "https://2chil.github.io/TextOrbit/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Modern browser with WebAssembly (Chrome, Edge, Firefox, Safari)",
+      "offers": [
+        { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free" },
+        { "@type": "Offer", "name": "TextOrbit Pro — Lifetime License (planned)", "price": "9", "priceCurrency": "USD" }
+      ],
+      "featureList": [
+        "100% in-browser OCR with Tesseract.js — no file upload",
+        "Extract text from PNG, JPG, WebP images and screenshots",
+        "Multi-page scanned PDF input rendered with pdf.js",
+        "102 languages including English, Korean, Japanese, Chinese (Simplified & Traditional)",
+        "Optional second language for mixed-language documents",
+        "One-click copy, .txt and .md download",
+        "Unlimited free use, no sign-up, no watermark"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is TextOrbit really free?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. OCR for images and PDFs is free and unlimited, with no sign-up and no watermark. The OCR engine runs on your own device, so there is no server cost per page." }
+        },
+        {
+          "@type": "Question",
+          "name": "Are my images or PDFs uploaded to a server?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Your file is decoded, rendered and recognized entirely inside your browser tab. The only network requests are the static site files, the one-time download of the open-source OCR engine and language pack from jsDelivr, and nothing containing your file. You can watch the Network tab while it runs." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which languages can TextOrbit read?",
+          "acceptedAnswer": { "@type": "Answer", "text": "102 Tesseract languages, including English, Korean, Japanese, Chinese (Simplified and Traditional), Spanish, French, German, Italian, Portuguese, Russian, Arabic, Hindi, Vietnamese, Thai, Turkish, Polish, Dutch, Ukrainian and Indonesian. You can also add a second language for mixed-language documents such as Korean + English." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work with scanned PDFs and multiple pages?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Drop a scanned PDF and TextOrbit renders each page locally with pdf.js and OCRs every page, with no page limit. Pages that already contain a real text layer are read directly instead of OCRed." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use the extracted text commercially?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. TextOrbit uses Tesseract.js and Tesseract language data under the Apache-2.0 license, and pdf.js under Apache-2.0. Commercial use is permitted. Make sure you have the rights to the original document." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it read handwriting?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Not reliably. Tesseract is built for printed text. Clear, high-contrast printed text reads very well; handwriting, curved pages, blurry photos and tiny text often come out wrong. The confidence badge warns you when a result is weak." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is TextOrbit Pro?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Pro is a planned one-time $9 lifetime upgrade for batch workflows: process many files or folders at once with a ZIP of .txt/.md results, export a searchable PDF with an invisible OCR text layer, and use layout cleanup. It is not on sale yet — the free tool stays free and unlimited." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="visually-hidden" href="#tool">Skip to the OCR tool</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="TextOrbit home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#06100c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>
+      </span>
+      <span>Text<em>Orbit</em></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#why">Why TextOrbit</a>
+      <a href="#pro">Pro</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="#tool" class="nav-cta">Extract text</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow"><span class="dot"></span>100% On-Device OCR · Nothing is uploaded</span>
+      <h1>Turn images &amp; scans into <span class="grad">editable text</span></h1>
+      <p class="lead">Extract text from photos, screenshots and multi-page scanned PDFs right in your browser — in English, Korean, Japanese, Chinese and 98 more languages. No uploads, no sign-up, no daily limits.</p>
+      <div class="trust-row" aria-label="Highlights">
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>No Uploads</span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>100% On-Device</span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Free &amp; Unlimited</span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Commercial Use OK</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool-section" id="tool">
+    <div class="container">
+      <div class="tool-card">
+        <div class="tool-body">
+          <div class="tool-settings" aria-label="OCR language settings">
+            <label class="field">
+              <span>Document language</span>
+              <select id="langPrimary" aria-label="Primary OCR language"></select>
+            </label>
+            <label class="field">
+              <span>Second language (optional)</span>
+              <select id="langSecondary" aria-label="Optional second OCR language"></select>
+            </label>
+            <label class="field">
+              <span>Text layout</span>
+              <select id="layoutMode" aria-label="Page layout mode">
+                <option value="6" selected>Document / single block (recommended)</option>
+                <option value="3">Auto — mixed layout</option>
+                <option value="11">Sparse text — labels &amp; signs</option>
+              </select>
+            </label>
+            <span class="settings-badge" title="Tesseract traineddata languages">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+              102 languages
+            </span>
+            <p class="settings-note">Choose the language of the text in your file. For mixed documents (for example Korean + English) add a second language. “Document / single block” reads screenshots, receipts and scanned pages cleanly; switch to “Auto” for posters or scattered text. Each language pack downloads once, then stays cached on your device.</p>
+          </div>
+
+          <!-- ===== IDLE ===== -->
+          <div class="panel active" id="panelIdle">
+            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Choose an image or scanned PDF, drag and drop it here, or paste it with Ctrl+V">
+              <div class="dz-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>
+              </div>
+              <div class="dz-title">Drop an image or scanned PDF here</div>
+              <div class="dz-sub">Text is recognized on your device — the file never leaves your browser.</div>
+              <div class="dz-actions">
+                <button type="button" class="btn btn-primary btn-lg" id="btnChoose">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                  Choose file
+                </button>
+                <button type="button" class="btn btn-ghost btn-lg" id="btnPaste">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 0-2 2H6a2 2 0 0 0-2-2V7a2 2 0 0 1 2-2h2"/></svg>
+                  Paste image
+                </button>
+              </div>
+              <div class="dz-hint">or press <kbd>Ctrl</kbd> + <kbd>V</kbd> (<kbd>⌘</kbd> + <kbd>V</kbd> on Mac) · PNG, JPG, WebP · PDF (multi-page OK) · up to 100 MB</div>
+            </div>
+            <input type="file" id="fileInput" class="visually-hidden" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,application/pdf,.pdf" />
+          </div>
+
+          <!-- ===== PROCESSING ===== -->
+          <div class="panel" id="panelProcessing" aria-live="polite">
+            <div class="proc-wrap">
+              <div class="proc-head">
+                <div>
+                  <div class="proc-title" id="procTitle">Preparing…</div>
+                  <div class="proc-file" id="procFile"></div>
+                </div>
+                <button type="button" class="btn btn-ghost" id="btnCancel">Cancel</button>
+              </div>
+              <div class="proc-thumb" hidden><img id="procThumb" alt="Selected file preview" /></div>
+              <div class="proc-steps">
+                <div class="step" id="stepLoad" data-step="load">
+                  <div class="step-ico" aria-hidden="true">1</div>
+                  <div class="step-body">
+                    <div class="step-row">
+                      <span id="stepLoadLabel">Loading OCR engine &amp; language pack <small class="step-note">(one-time download, cached after)</small></span>
+                      <span class="step-meta" id="stepLoadMeta">0%</span>
+                    </div>
+                    <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="loadFill"></div></div>
+                  </div>
+                </div>
+                <div class="step" id="stepPrep" data-step="prep">
+                  <div class="step-ico" aria-hidden="true">2</div>
+                  <div class="step-body">
+                    <div class="step-row"><span>Preparing pages on your device</span><span class="step-meta" id="stepPrepMeta"></span></div>
+                  </div>
+                </div>
+                <div class="step" id="stepOcr" data-step="ocr">
+                  <div class="step-ico" aria-hidden="true">3</div>
+                  <div class="step-body">
+                    <div class="step-row"><span id="stepOcrLabel">Recognizing text on your device</span><span class="step-meta" id="stepOcrMeta"></span></div>
+                    <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="ocrFill"></div></div>
+                  </div>
+                </div>
+              </div>
+              <p class="proc-note">Everything runs inside your browser — your file is never uploaded. The engine and language pack are downloaded once and cached.</p>
+            </div>
+          </div>
+
+          <!-- ===== RESULT ===== -->
+          <div class="panel" id="panelResult">
+            <div class="result-head">
+              <div>
+                <div class="result-title"><span class="ok-dot" aria-hidden="true"></span><span id="resultTitle">Text extracted</span></div>
+                <div class="result-meta" id="resultMeta"></div>
+              </div>
+            </div>
+            <div class="warn-banner" id="resultWarning" role="status" hidden></div>
+            <div class="page-list" id="pageList" aria-live="polite"></div>
+            <div class="result-stats" id="resultStats"></div>
+            <div class="result-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="btnCopy">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy text
+              </button>
+              <button type="button" class="btn btn-ghost" id="btnTxt">Download .txt</button>
+              <button type="button" class="btn btn-ghost" id="btnMd">Download .md</button>
+              <span class="spacer"></span>
+              <button type="button" class="btn btn-ghost" id="btnNew">New file</button>
+            </div>
+          </div>
+
+          <!-- ===== ERROR ===== -->
+          <div class="panel" id="panelError" role="alert">
+            <div class="error-box">
+              <h3>Couldn’t extract the text</h3>
+              <p id="errorMsg"></p>
+              <div class="dz-actions">
+                <button type="button" class="btn btn-primary" id="btnRetry">Try again</button>
+                <button type="button" class="btn btn-ghost" id="btnErrorNew">Choose another file</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="engine-line">
+            <span class="engine-state"><span class="dot" id="engineDot"></span><span id="engineText">OCR engine idle — loads on your first file (the language pack is cached after)</span></span>
+            <span>100% on-device · Tesseract.js (WASM)</span>
+          </div>
+        </div>
+      </div>
+      <p class="tool-foot-note">Free &amp; unlimited · Images (PNG, JPG, WebP) and multi-page PDFs · Your files never leave this tab · Optional <a href="#pro">Pro (coming soon)</a></p>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="how">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">How it works</span>
+        <h2>Three steps. Zero uploads.</h2>
+        <p>TextOrbit runs the open-source Tesseract OCR engine inside your browser with WebAssembly, and renders PDF pages locally with pdf.js.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="num">1</div>
+          <h3>Drop, paste or pick a file</h3>
+          <p>Drag in an image or a scanned PDF, press Ctrl/⌘+V with a screenshot on your clipboard, or choose a file. PNG, JPG and WebP images and multi-page PDFs are supported.</p>
+        </div>
+        <div class="card">
+          <div class="num">2</div>
+          <h3>Your device reads the text</h3>
+          <p>Choose from 102 languages. The first time, your browser downloads the OCR engine and the language pack you picked (a few megabytes) and caches them. Small images are enlarged and dark-mode screenshots are inverted automatically for better accuracy.</p>
+        </div>
+        <div class="card">
+          <div class="num">3</div>
+          <h3>Edit, copy or download</h3>
+          <p>Check the extracted text, fix anything in place, then copy it with one click or download it as .txt or Markdown. Multi-page PDFs give you a separate, editable block per page.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="why">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">Why TextOrbit</span>
+        <h2>Private by architecture. Unlimited by design.</h2>
+        <p>Most free online OCR tools want your email, upload your document to a server, or stop you after a handful of pages. TextOrbit does none of that.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3>No uploads, ever</h3>
+          <p>Your image or PDF is decoded and read inside this tab. There is no server that receives your file — open your browser’s Network tab and watch while it runs.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+          <h3>102 languages</h3>
+          <p>English, Korean, Japanese, Chinese (Simplified &amp; Traditional), Spanish, French, German, Russian, Arabic, Hindi, Vietnamese, Thai and many more — plus an optional second language for mixed documents.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></div>
+          <h3>Multi-page PDFs, no page cap</h3>
+          <p>Scanned PDFs are rendered page by page with pdf.js and every page is OCRed — with no page limit. Pages that already have a text layer are read directly.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.4"/></svg></div>
+          <h3>Commercial use OK</h3>
+          <p>Tesseract.js, its language data and pdf.js are all Apache-2.0 licensed. What you extract is yours to use — no watermarks, no usage restrictions.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg></div>
+          <h3>Free &amp; unlimited</h3>
+          <p>No sign-up, no credit counter, no “5 files per hour”. Process as many images and pages as you like; the only limit is your device’s speed.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8m-4-3v3"/></svg></div>
+          <h3>Smarter basics built in</h3>
+          <p>Small screenshots are upscaled, dark-background screenshots are inverted automatically, transparent PNGs are flattened onto white, and low-confidence pages are flagged so you know what to double-check.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-top:26px">
+        <table class="compare">
+          <thead>
+            <tr><th>What you get</th><th>TextOrbit</th><th>Typical online OCR</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>File upload to a server</td><td class="yes">Never — runs on your device</td><td class="no">Required</td></tr>
+            <tr><td>Sign-up / email</td><td class="yes">Not needed</td><td class="maybe">Often needed</td></tr>
+            <tr><td>Free usage limit</td><td class="yes">Unlimited</td><td class="maybe">Files per hour / pages per day</td></tr>
+            <tr><td>Multi-page scanned PDF</td><td class="yes">Free, no page cap</td><td class="maybe">Paid or sign-up</td></tr>
+            <tr><td>Languages</td><td class="yes">102, incl. Korean, Japanese, Chinese</td><td class="maybe">Varies, often limited</td></tr>
+            <tr><td>Watermark / ads in result</td><td class="yes">None</td><td class="maybe">Upsells and ads</td></tr>
+            <tr><td>Works offline after first load</td><td class="yes">Yes (language pack cached)</td><td class="no">No</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="faq">
+    <div class="container-narrow">
+      <div class="section-head">
+        <span class="kicker">FAQ</span>
+        <h2>Questions, answered</h2>
+        <p>More detail on <a href="faq.html">the full FAQ page</a>.</p>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Is TextOrbit really free?</summary>
+          <div class="faq-a"><p>Yes. OCR for images and PDFs is free and unlimited, with no sign-up and no watermark. The OCR engine runs on your own device, so there is no server cost per page.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>Are my images or PDFs uploaded to a server?</summary>
+          <div class="faq-a"><p>No. Your file is decoded, rendered and recognized entirely inside your browser tab. The only network requests are the static site files, and the one-time download of the open-source OCR engine and language pack from jsDelivr — none of them contains your file. You can watch the Network tab while it runs.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>Which languages can TextOrbit read?</summary>
+          <div class="faq-a"><p>102 Tesseract languages, including English, Korean, Japanese, Chinese (Simplified and Traditional), Spanish, French, German, Italian, Portuguese, Russian, Arabic, Hindi, Vietnamese, Thai, Turkish, Polish, Dutch, Ukrainian and Indonesian. You can also add a second language for mixed-language documents such as Korean + English.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>Does it work with scanned PDFs and multiple pages?</summary>
+          <div class="faq-a"><p>Yes. Drop a scanned PDF and TextOrbit renders each page locally with pdf.js and OCRs every page, with no page limit. Pages that already contain a real text layer are read directly instead of OCRed.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>Can I use the extracted text commercially?</summary>
+          <div class="faq-a"><p>Yes. TextOrbit uses Tesseract.js and Tesseract language data under the Apache-2.0 license, and pdf.js under Apache-2.0. Commercial use is permitted. Make sure you have the rights to the original document.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>Does it read handwriting?</summary>
+          <div class="faq-a"><p>Not reliably. Tesseract is built for printed text. Clear, high-contrast printed text reads very well; handwriting, curved pages, blurry photos and tiny text often come out wrong. The confidence badge warns you when a result is weak.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>What is TextOrbit Pro?</summary>
+          <div class="faq-a"><p>Pro is a planned one-time $9 lifetime upgrade for batch workflows: process many files or folders at once with a ZIP of .txt/.md results, export a searchable PDF with an invisible OCR text layer, and use layout cleanup. It is not on sale yet — the free tool stays free and unlimited.</p></div>
+        </details>
+      </div>
+      <p style="text-align:center;margin-top:22px"><a href="faq.html">Read all questions →</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="pro">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">Pro · $9 one-time · Coming soon</span>
+        <h2>Built for bigger batches</h2>
+        <p>The free tool stays free and unlimited. Pro is planned as an optional one-time upgrade for people who process lots of documents:</p>
+      </div>
+      <div class="pro-grid">
+        <div class="pro-card">
+          <span class="soon soon-planned">Planned</span>
+          <h3>Batch files &amp; folders</h3>
+          <p>Drop dozens of images or PDFs at once, OCR them all on your device, and download every result in one ZIP as .txt or Markdown.</p>
+        </div>
+        <div class="pro-card">
+          <span class="soon soon-planned">Planned</span>
+          <h3>Searchable PDF export</h3>
+          <p>Put the recognized text back onto your scanned pages as an invisible text layer, so the PDF becomes selectable and searchable.</p>
+        </div>
+        <div class="pro-card">
+          <span class="soon soon-planned">Planned</span>
+          <h3>Layout cleanup &amp; tables</h3>
+          <p>Tidy line breaks, merge hyphenated words, and turn simple tables into clean columns you can paste into a spreadsheet.</p>
+        </div>
+      </div>
+      <div class="pro-soon-band">
+        <p><strong>Pro is not on sale yet.</strong> There is no payment page and nothing to buy today. If you want a say in which Pro features ship first, tell us on GitHub Issues.</p>
+        <a class="btn btn-ghost" href="https://github.com/2chil/TextOrbit/issues" rel="noopener" target="_blank">Suggest a feature</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="cta-band">
+        <div>
+          <h2>Ready to pull the text out?</h2>
+          <p>No account, no upload, no page limit. Drop an image or scanned PDF — the first language pack download is cached for next time.</p>
+        </div>
+        <a class="btn btn-primary btn-lg" href="#tool">Extract text now</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="TextOrbit home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#06100c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>
+          </span>
+          <span>Text<em>Orbit</em></span>
+        </a>
+        <p>Free, private, in-browser OCR for images and scanned PDFs. Your documents stay on your device.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Tool</h4>
+          <ul>
+            <li><a href="index.html#tool">Image &amp; PDF OCR</a></li>
+            <li><a href="index.html#how">How it works</a></li>
+            <li><a href="index.html#pro">Pro — coming soon</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <ul>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="about.html">About TextOrbit</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Project</h4>
+          <ul>
+            <li><a href="https://github.com/2chil/TextOrbit" rel="noopener">GitHub</a></li>
+            <li><a href="https://github.com/2chil/TextOrbit/issues" rel="noopener">Feedback</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 TextOrbit. Free to use, no account required.</span>
+      <span class="credits">OCR: <a href="https://github.com/naptha/tesseract.js" rel="noopener">Tesseract.js</a> · Apache-2.0 · PDF: <a href="https://mozilla.github.io/pdf.js/" rel="noopener">pdf.js</a> · Apache-2.0</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

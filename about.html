@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>About TextOrbit — Free, Private, On-Device OCR in Your Browser</title>
+<meta name="description" content="Why TextOrbit exists: free unlimited OCR for images and scanned PDFs that runs entirely in your browser with Tesseract.js and pdf.js. Technology, licenses, limits and roadmap." />
+<link rel="canonical" href="https://2chil.github.io/TextOrbit/about.html" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#06100c" />
+<meta property="og:site_name" content="TextOrbit" />
+<meta property="og:title" content="About TextOrbit — Free, Private, On-Device OCR" />
+<meta property="og:description" content="No upload, no sign-up, no daily limit. How TextOrbit works and which open-source engine it uses." />
+<meta property="og:url" content="https://2chil.github.io/TextOrbit/about.html" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://2chil.github.io/TextOrbit/assets/og-image.png" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="TextOrbit home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#06100c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>
+      </span>
+      <span>Text<em>Orbit</em></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#why">Why TextOrbit</a>
+      <a href="index.html#pro">Pro</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="index.html#tool" class="nav-cta">Extract text</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero">
+    <div class="container-narrow">
+      <h1>About TextOrbit</h1>
+      <p>A free OCR tool that reads your documents without taking them.</p>
+    </div>
+  </section>
+
+  <article class="prose container-narrow">
+    <h2>Why we built it</h2>
+    <p>Copying text out of a screenshot, a scanned contract or a photo of a receipt is a small, everyday job — yet the popular free OCR sites keep getting in the way. Many guest tiers stop at a handful of files per hour, cap uploads at 15 MB, push a sign-up before you can pick a language or download a multi-page PDF, and wrap the result in ads and upsells. And every one of those tools asks you to upload the document first, even when it is a payslip, a medical form or an ID.</p>
+    <p>A better option has existed for years: the open-source Tesseract OCR engine. With WebAssembly it now runs comfortably inside a normal browser tab, with no installation. TextOrbit is a clean, modern front end for that — pick your language, drop an image or a scanned PDF, and get editable text in seconds. Nothing leaves your device.</p>
+
+    <h2>What we believe</h2>
+    <ul>
+      <li><strong>Privacy by architecture.</strong> Not “we promise not to look” — there is simply nothing to look at on a server. Your file stays in your tab.</li>
+      <li><strong>Honest licensing.</strong> Every component is open source under Apache-2.0: Tesseract.js, the Tesseract OCR engine and its language data, and pdf.js. Commercial use is allowed.</li>
+      <li><strong>No tricks.</strong> No sign-up, no watermark, no daily quota, no “download premium unlocked” paywall. Free OCR stays free.</li>
+      <li><strong>Honest about limits.</strong> OCR is not magic. Tesseract reads printed text well and handwriting poorly; blurry, rotated or curved pages reduce accuracy. We say so instead of hiding it.</li>
+    </ul>
+
+    <h2>How it works under the hood</h2>
+    <ol>
+      <li><strong>Images:</strong> your image is decoded locally. Small images are enlarged up to about 1400 px on the long side so the letters are big enough for Tesseract; transparent PNGs are flattened onto white; a screenshot with a dark background is inverted automatically so the engine sees dark ink on paper.</li>
+      <li><strong>PDFs:</strong> pdf.js opens the file in the tab and checks each page for embedded text. Pages with a real text layer are read directly. Scanned pages are rendered to a high-resolution canvas (≈150 DPI) and sent to OCR. Each page is processed one at a time.</li>
+      <li><strong>OCR:</strong> Tesseract.js runs Tesseract’s LSTM model in a Web Worker via WebAssembly, entirely on your CPU. The engine and the language pack you choose (a few megabytes) are downloaded once from jsDelivr and cached in your browser.</li>
+      <li><strong>Output:</strong> you get an editable text box per page, a confidence score, one-click copy, and .txt / Markdown downloads.</li>
+    </ol>
+
+    <div class="note">
+      <strong>Engine credits.</strong> <a href="https://github.com/naptha/tesseract.js" rel="noopener">Tesseract.js</a> 7.0.0 (Apache-2.0) · <a href="https://github.com/tesseract-ocr/tesseract" rel="noopener">Tesseract OCR</a> (Apache-2.0) and Tesseract LSTM language data · <a href="https://mozilla.github.io/pdf.js/" rel="noopener">pdf.js</a> 5.7.284 (Apache-2.0, bundled locally). Full list in <a href="THIRD_PARTY_LICENSES.md">THIRD_PARTY_LICENSES.md</a>.
+    </div>
+
+    <h2>Languages</h2>
+    <p>The language picker offers all 102 Tesseract traineddata languages. The most used ones include:</p>
+    <ul class="lang-columns">
+      <li>English</li><li>Korean</li><li>Japanese</li><li>Chinese (Simplified)</li><li>Chinese (Traditional)</li>
+      <li>Spanish</li><li>French</li><li>German</li><li>Italian</li><li>Portuguese</li>
+      <li>Russian</li><li>Arabic</li><li>Hindi</li><li>Vietnamese</li><li>Thai</li>
+      <li>Turkish</li><li>Polish</li><li>Dutch</li><li>Ukrainian</li><li>Indonesian</li>
+      <li>Swedish</li><li>Czech</li><li>Greek</li><li>Hebrew</li><li>Romanian</li>
+    </ul>
+    <p>For mixed-language documents, choose a second language (for example Korean + English) and both models are loaded together. Each language adds a small one-time download.</p>
+
+    <h2>Limits you should know</h2>
+    <ul>
+      <li><strong>Printed text, not handwriting.</strong> Tesseract is strongest on typed, printed text. Handwritten notes will often fail.</li>
+      <li><strong>Image quality matters.</strong> Sharp, straight, high-contrast text reads well. Blurry photos, heavy shadows, curved pages, tiny fonts and decorative type reduce accuracy.</li>
+      <li><strong>First run downloads.</strong> The OCR engine and your first language pack (a few megabytes) are fetched once from jsDelivr and then cached.</li>
+      <li><strong>Speed depends on your device.</strong> A desktop usually reads a page in a few seconds; phones and older laptops take longer. Multi-page PDFs are processed page by page.</li>
+      <li><strong>File size.</strong> Up to 100 MB per file. Very large images are capped at 4200 px on the long side before OCR.</li>
+      <li><strong>One file per run.</strong> Multi-page PDFs are fine; processing several separate files at once is a planned Pro feature.</li>
+    </ul>
+
+    <h2>What is available today</h2>
+    <ul>
+      <li><strong>Free:</strong> OCR for images (PNG, JPG, WebP, GIF, BMP, AVIF) and multi-page scanned PDFs, 102 languages plus a second language, upscaling and dark-mode inversion, editable per-page text, confidence score, copy, .txt and .md download — unlimited, with no account.</li>
+      <li><strong>Planned Pro ($9 one-time):</strong> batch files and folders with ZIP output, searchable PDF export with an invisible OCR text layer, and layout cleanup. <a href="index.html#pro">See the Pro section</a> — it is not on sale yet.</li>
+    </ul>
+
+    <h2>Next on the roadmap</h2>
+    <ul>
+      <li>Batch file and folder processing with a ZIP of .txt/.md results (Pro)</li>
+      <li>Searchable PDF export — original pages plus an invisible OCR text layer (Pro)</li>
+      <li>Layout cleanup and simple table-to-columns conversion</li>
+      <li>Optional page rotation correction for photos of documents</li>
+    </ul>
+
+    <h2>Feedback</h2>
+    <p>TextOrbit is a small independent project. If a document comes out badly or a language is missing, tell us through <a href="https://github.com/2chil/TextOrbit/issues" rel="noopener">GitHub Issues</a> — that is how the tool gets better. Try it on the <a href="index.html#tool">home page</a>.</p>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="TextOrbit home">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#06100c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></span>
+          <span>Text<em>Orbit</em></span>
+        </a>
+        <p>Free, private, in-browser OCR for images and scanned PDFs. Your documents stay on your device.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Tool</h4>
+          <ul>
+            <li><a href="index.html#tool">Image &amp; PDF OCR</a></li>
+            <li><a href="index.html#how">How it works</a></li>
+            <li><a href="index.html#pro">Pro — coming soon</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <ul>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="about.html">About TextOrbit</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Project</h4>
+          <ul>
+            <li><a href="https://github.com/2chil/TextOrbit" rel="noopener">GitHub</a></li>
+            <li><a href="https://github.com/2chil/TextOrbit/issues" rel="noopener">Feedback</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 TextOrbit. Free to use, no account required.</span>
+      <span class="credits">OCR: <a href="https://github.com/naptha/tesseract.js" rel="noopener">Tesseract.js</a> · Apache-2.0 · PDF: <a href="https://mozilla.github.io/pdf.js/" rel="noopener">pdf.js</a> · Apache-2.0</span>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){var t=document.getElementById('navToggle'),n=document.getElementById('siteNav');if(t&&n){t.addEventListener('click',function(){var o=n.classList.toggle('open');t.setAttribute('aria-expanded',String(o));});n.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){n.classList.remove('open');t.setAttribute('aria-expanded','false');});});}})();
+</script>
+</body>
+</html>

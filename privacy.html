@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Privacy Policy — TextOrbit On-Device OCR</title>
+<meta name="description" content="TextOrbit privacy policy: your images and PDFs are never uploaded. What runs on your device, what network requests happen, what is cached, and your choices." />
+<link rel="canonical" href="https://2chil.github.io/TextOrbit/privacy.html" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#06100c" />
+<meta property="og:site_name" content="TextOrbit" />
+<meta property="og:title" content="Privacy Policy — TextOrbit" />
+<meta property="og:description" content="Your files never leave your browser. No account, no analytics, no tracking cookies." />
+<meta property="og:url" content="https://2chil.github.io/TextOrbit/privacy.html" />
+<meta property="og:type" content="website" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="TextOrbit home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#06100c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>
+      </span>
+      <span>Text<em>Orbit</em></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#why">Why TextOrbit</a>
+      <a href="index.html#pro">Pro</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="index.html#tool" class="nav-cta">Extract text</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero">
+    <div class="container-narrow">
+      <h1>Privacy Policy</h1>
+      <p class="updated">Last updated: December 20, 2026</p>
+    </div>
+  </section>
+
+  <article class="prose container-narrow">
+    <div class="note">
+      <strong>The short version:</strong> your images and PDFs are processed on your own device and are never uploaded to us or anyone else. TextOrbit has no account system, no analytics and no advertising or tracking cookies.
+    </div>
+
+    <h2>1. Your files stay on your device</h2>
+    <p>When you choose, drop or paste an image or PDF in TextOrbit, the file is read by your browser and processed entirely in the page’s memory on your device. The OCR engine (<a href="https://github.com/naptha/tesseract.js" rel="noopener">Tesseract.js</a>) and PDF renderer (<a href="https://mozilla.github.io/pdf.js/" rel="noopener">pdf.js</a>) run inside the browser tab. No copy of your file, page image or extracted text is sent to a TextOrbit server — TextOrbit has no server that accepts documents.</p>
+    <p>Extracted text lives only in the page while it is open. It is replaced when you start a new file and disappears when you close or reload the tab. Downloading .txt or .md creates the file locally on your device.</p>
+
+    <h2>2. Network requests the tool makes</h2>
+    <p>So that the OCR engine can work, your browser downloads a few static files:</p>
+    <ul>
+      <li><strong>Site files</strong> — this website’s HTML, CSS, JavaScript, images and the locally bundled pdf.js files are served from GitHub Pages (<code>2chil.github.io</code>).</li>
+      <li><strong>OCR engine</strong> — the Tesseract.js script, its worker, the WebAssembly core and the language pack(s) you select are downloaded once from the jsDelivr CDN (<code>cdn.jsdelivr.net</code>), which hosts the open-source packages <code>tesseract.js</code>, <code>tesseract.js-core</code> and <code>@tesseract.js-data</code>.</li>
+    </ul>
+    <p>These are ordinary file downloads. Your image, PDF and extracted text are not included in them, and no request uploads your document. You can confirm this in your browser’s Developer Tools → Network tab while the tool runs: you will see only these static files and the engine/language downloads.</p>
+
+    <h2>3. What is stored in your browser</h2>
+    <ul>
+      <li><strong>Engine and language cache</strong> — to avoid downloading the engine and language data again, Tesseract.js stores the downloaded language files in your browser’s local database (IndexedDB) and your browser caches the scripts and WebAssembly files. This cache contains only open-source engine and language files — never your documents or extracted text.</li>
+      <li><strong>No cookies</strong> — TextOrbit does not set cookies.</li>
+      <li><strong>No analytics</strong> — TextOrbit does not load Google Analytics or any other usage tracker, and does not create a profile of you.</li>
+      <li><strong>No advertising</strong> — TextOrbit does not load ad networks or share data with advertisers.</li>
+    </ul>
+    <p>You can clear the engine and language cache at any time by clearing site data for <code>2chil.github.io</code> in your browser settings. The next visit will simply download the files again.</p>
+
+    <h2>4. Hosting and third-party services</h2>
+    <p>The site is hosted by GitHub Pages, and the engine and language packs are delivered by jsDelivr. Like almost any website or CDN, these providers necessarily receive standard request information — such as your IP address, browser type, the page or file requested and the time of the request — in order to deliver the files and protect their service. We do not combine or use that information to identify you. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub Privacy Statement</a> and the <a href="https://www.jsdelivr.com/terms/privacy-policy-2024" rel="noopener">jsDelivr Privacy Policy</a> for their practices.</p>
+
+    <h2>5. Children</h2>
+    <p>TextOrbit does not require an account and collects no personal information, so it is not directed at collecting data from anyone, including children.</p>
+
+    <h2>6. Your choices and rights</h2>
+    <p>Because TextOrbit does not collect or store personal data on a server, there is no account or profile for us to export or delete. You control the engine and language cache through your browser’s site-data settings. If you contact us through GitHub Issues, the information you post there is handled under GitHub’s terms.</p>
+
+    <h2>7. Changes to this policy</h2>
+    <p>If a future version adds features that change how data is handled — for example optional analytics or a paid Pro license verified with a payment provider — this policy will be updated here before those features are enabled, with a new “Last updated” date. Any optional analytics or non-essential cookies would be disabled by default and require your consent.</p>
+
+    <h2>8. Contact</h2>
+    <p>Questions about privacy can be posted at <a href="https://github.com/2chil/TextOrbit/issues" rel="noopener">github.com/2chil/TextOrbit/issues</a>.</p>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="TextOrbit home">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#06100c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></span>
+          <span>Text<em>Orbit</em></span>
+        </a>
+        <p>Free, private, in-browser OCR for images and scanned PDFs. Your documents stay on your device.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Tool</h4>
+          <ul>
+            <li><a href="index.html#tool">Image &amp; PDF OCR</a></li>
+            <li><a href="index.html#how">How it works</a></li>
+            <li><a href="index.html#pro">Pro — coming soon</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <ul>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="about.html">About TextOrbit</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Project</h4>
+          <ul>
+            <li><a href="https://github.com/2chil/TextOrbit" rel="noopener">GitHub</a></li>
+            <li><a href="https://github.com/2chil/TextOrbit/issues" rel="noopener">Feedback</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 TextOrbit. Free to use, no account required.</span>
+      <span class="credits">OCR: <a href="https://github.com/naptha/tesseract.js" rel="noopener">Tesseract.js</a> · Apache-2.0 · PDF: <a href="https://mozilla.github.io/pdf.js/" rel="noopener">pdf.js</a> · Apache-2.0</span>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){var t=document.getElementById('navToggle'),n=document.getElementById('siteNav');if(t&&n){t.addEventListener('click',function(){var o=n.classList.toggle('open');t.setAttribute('aria-expanded',String(o));});n.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){n.classList.remove('open');t.setAttribute('aria-expanded','false');});});}})();
+</script>
+</body>
+</html>
