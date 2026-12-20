@@ -3,6 +3,26 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('textorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-QWVEWHZT72');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QWVEWHZT72"></script>
 <title>Page not found — TextOrbit</title>
 <meta name="robots" content="noindex, follow" />
 <meta name="theme-color" content="#06100c" />
@@ -29,5 +49,6 @@
     <a class="btn btn-primary btn-lg" href="/TextOrbit/#tool">Go to TextOrbit</a>
   </section>
 </main>
+<script src="/TextOrbit/assets/consent.js" defer></script>
 </body>
 </html>

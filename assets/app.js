@@ -128,6 +128,26 @@ const TESSERACT_VERSION = '7.0.0';
 const TESSERACT_CDN = `https://cdn.jsdelivr.net/npm/tesseract.js@${TESSERACT_VERSION}/dist/tesseract.min.js`;
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
 const MAX_IMAGE_PIXELS = 4200; // cap the long side we send to OCR (memory safety)
+const APP_VERSION = '1.1.0';
+
+/* ---------- TextOrbit Pro (Gumroad lifetime license) ---------- */
+const GUMROAD_PRODUCT_URL = 'https://2chil.gumroad.com/l/textorbit-pro';
+const GUMROAD_PRODUCT_ID = '4CqHMaAMf9tUBnldG-Sh3w==';
+const GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
+const PRO_STORAGE_KEY = 'textorbit_pro_license';
+const PRO_RECHECK_MS = 7 * 24 * 3600 * 1000;
+const BATCH_LIMIT = 30;
+
+/* ---------- Searchable PDF export (loaded from jsDelivr on demand) ---------- */
+const PDFLIB_URL = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+const FONTKIT_URL = 'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js';
+const PDF_FONTS = {
+  hangul: 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/nanumgothic/NanumGothic-Regular.ttf',
+  jp: 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf',
+  sc: 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf',
+  tc: 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf',
+  noto: 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/notosans/NotoSans%5Bwdth,wght%5D.ttf',
+};
 
 class UserError extends Error {
   constructor(message) { super(message); this.name = 'UserError'; }
@@ -188,6 +208,51 @@ const els = {
   toast: $('#toast'),
   navToggle: $('#navToggle'),
   siteNav: $('#siteNav'),
+  // mode tabs / settings
+  tabSingle: $('#tabSingle'),
+  tabBatch: $('#tabBatch'),
+  paneSingle: $('#paneSingle'),
+  paneBatch: $('#paneBatch'),
+  layoutCleanup: $('#layoutCleanup'),
+  cleanupProPill: $('#cleanupProPill'),
+  // result Pro exports
+  btnPdf: $('#btnPdf'),
+  btnJson: $('#btnJson'),
+  pdfProPill: $('#pdfProPill'),
+  jsonProPill: $('#jsonProPill'),
+  // batch
+  batchProPill: $('#batchProPill'),
+  batchLocked: $('#batchLocked'),
+  batchApp: $('#batchApp'),
+  batchBuy: $('#batchBuy'),
+  batchActivate: $('#batchActivate'),
+  batchDrop: $('#batchDrop'),
+  btnBatchChoose: $('#btnBatchChoose'),
+  batchInput: $('#batchInput'),
+  batchIncludePdf: $('#batchIncludePdf'),
+  btnBatchClear: $('#btnBatchClear'),
+  btnBatchStart: $('#btnBatchStart'),
+  btnBatchZip: $('#btnBatchZip'),
+  batchProgress: $('#batchProgress'),
+  batchFillBar: $('#batchFillBar'),
+  batchProgressText: $('#batchProgressText'),
+  btnBatchCancel: $('#btnBatchCancel'),
+  batchList: $('#batchList'),
+  // Pro section / modal
+  proBuyBtn: $('#proBuyBtn'),
+  proActivateBtn: $('#proActivateBtn'),
+  proState: $('#proState'),
+  proStateText: $('#proStateText'),
+  proModal: $('#proModal'),
+  btnProClose: $('#btnProClose'),
+  modalBuyBtn: $('#modalBuyBtn'),
+  licenseKeyInput: $('#licenseKeyInput'),
+  btnActivate: $('#btnActivate'),
+  licenseStatus: $('#licenseStatus'),
+  modalActivate: $('#modalActivate'),
+  modalActive: $('#modalActive'),
+  modalActiveKey: $('#modalActiveKey'),
+  btnDeactivate: $('#btnDeactivate'),
 };
 
 const state = {
@@ -203,9 +268,28 @@ const state = {
   avgConfidence: null,
   startTime: 0,
   toastTimer: null,
+  workerLogger: null,     // per-flow Tesseract logger (single file vs batch)
 };
 
 let tesseractPromise = null;
+
+/* ---------- Pro license state ---------- */
+let pro = { active: false, key: '', email: '', activatedAt: 0, checkedAt: 0 };
+let revalidatedThisLoad = false;
+
+/* ---------- Batch queue state ---------- */
+const batch = {
+  items: [],
+  running: false,
+  zipBusy: false,
+  runId: 0,
+  cancelRequested: false,
+  cur: null,
+  seq: 0,
+  phase: 'ocr',
+  loadProgress: 0,
+  engineLabel: '',
+};
 
 /* ------------------------------------------------------------------ */
 /* Boot                                                                */
@@ -215,8 +299,10 @@ populateLanguageSelects();
 els.langPrimary.addEventListener('change', () => { updateEngineLine(); syncSecondaryOptions(); });
 els.langSecondary.addEventListener('change', updateEngineLine);
 bindEvents();
+initPro();
 updateEngineLine();
-window.__TEXTORBIT__ = { name: 'TextOrbit', version: '1.0.0', engine: `tesseract.js ${TESSERACT_VERSION}`, ready: true };
+window.__TEXTORBIT__ = { name: 'TextOrbit', version: APP_VERSION, engine: `tesseract.js ${TESSERACT_VERSION}`, ready: true, state, batch, track };
+Object.defineProperty(window.__TEXTORBIT__, 'pro', { get: () => pro });
 
 function populateLanguageSelects() {
   const popularSet = new Set(POPULAR);
@@ -469,6 +555,45 @@ function updateRecognizingProgress(p) {
   setOcrProgress(overall, label);
 }
 
+async function ensureWorkerCore(langs, isCancelled, hooks = {}) {
+  const key = langs.join('+');
+  if (state.worker && state.workerLangs === key) {
+    hooks.onCached?.();
+    return state.worker;
+  }
+  if (state.worker) {
+    try { await state.worker.terminate(); } catch (e) { /* ignore */ }
+    state.worker = null;
+    state.workerLangs = null;
+  }
+  hooks.onLoadStart?.();
+  let Tesseract;
+  try {
+    Tesseract = await ensureTesseract();
+  } catch (err) {
+    throw err instanceof UserError ? err : new UserError('Couldn’t load the OCR engine. Check your internet connection and try again.');
+  }
+  if (isCancelled()) throw new CancelledError();
+  let worker;
+  try {
+    worker = await Tesseract.createWorker(key, 1, {
+      logger: (m) => { if (state.workerLogger) state.workerLogger(m); },
+      errorHandler: (e) => console.warn('[TextOrbit] Tesseract worker:', e),
+    });
+  } catch (err) {
+    console.error('[TextOrbit] worker creation failed:', err);
+    throw new UserError('Couldn’t load the OCR engine or language pack. Check your internet connection and try again.');
+  }
+  if (isCancelled()) {
+    try { await worker.terminate(); } catch (e) { /* ignore */ }
+    throw new CancelledError();
+  }
+  state.worker = worker;
+  state.workerLangs = key;
+  hooks.onLoaded?.();
+  return worker;
+}
+
 async function ensureWorker(langs, runId) {
   const key = langs.join('+');
   if (state.worker && state.workerLangs === key) {
@@ -477,40 +602,17 @@ async function ensureWorker(langs, runId) {
     els.stepLoadMeta.textContent = 'Cached';
     return state.worker;
   }
-  if (state.worker) {
-    try { await state.worker.terminate(); } catch (e) { /* ignore */ }
-    state.worker = null;
-    state.workerLangs = null;
-  }
-  markStep('load', 'active');
-  setLoadProgress(0, `Loading OCR engine & ${langLabel(langs)} language pack…`);
-  let Tesseract;
-  try {
-    Tesseract = await ensureTesseract();
-  } catch (err) {
-    throw err instanceof UserError ? err : new UserError('Couldn’t load the OCR engine. Check your internet connection and try again.');
-  }
-  if (state.runId !== runId || state.cancelRequested) throw new CancelledError();
-  let worker;
-  try {
-    worker = await Tesseract.createWorker(key, 1, {
-      logger: handleWorkerLog,
-      errorHandler: (e) => console.warn('[TextOrbit] Tesseract worker:', e),
-    });
-  } catch (err) {
-    console.error('[TextOrbit] worker creation failed:', err);
-    throw new UserError('Couldn’t load the OCR engine or language pack. Check your internet connection and try again.');
-  }
-  if (state.runId !== runId || state.cancelRequested) {
-    try { await worker.terminate(); } catch (e) { /* ignore */ }
-    throw new CancelledError();
-  }
-  state.worker = worker;
-  state.workerLangs = key;
-  markStep('load', 'done');
-  els.loadFill.style.width = '100%';
-  els.stepLoadMeta.textContent = 'Ready';
-  return worker;
+  return ensureWorkerCore(langs, () => state.runId !== runId || state.cancelRequested, {
+    onLoadStart: () => {
+      markStep('load', 'active');
+      setLoadProgress(0, `Loading OCR engine & ${langLabel(langs)} language pack…`);
+    },
+    onLoaded: () => {
+      markStep('load', 'done');
+      els.loadFill.style.width = '100%';
+      els.stepLoadMeta.textContent = 'Ready';
+    },
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -570,6 +672,7 @@ function bindEvents() {
   // Ctrl/⌘+V paste anywhere outside form fields
   window.addEventListener('paste', (e) => {
     if (e.target && e.target.closest && e.target.closest('textarea, input, [contenteditable="true"]')) return;
+    if (isBatchMode()) return;
     if (state.phase === 'processing') return;
     const data = e.clipboardData;
     if (!data) return;
@@ -602,11 +705,19 @@ function bindEvents() {
     if (!e.dataTransfer) return;
     prevent(e);
     els.dropzone.classList.remove('dragover');
+    els.batchDrop?.classList.remove('dragover');
+    const dropped = Array.from(e.dataTransfer.files || []);
+    if (isBatchMode()) {
+      if (dropped.length) {
+        if (pro.active) addBatchFiles(dropped);
+        else openProModal('batch_drop');
+      }
+      return;
+    }
     if (state.phase === 'processing') return;
-    const files = Array.from(e.dataTransfer.files || []);
-    const file = files.find((f) => classifyFile(f));
+    const file = dropped.find((f) => classifyFile(f));
     if (file) startFile(file);
-    else if (files.length) showToast('Unsupported file — choose a PNG, JPG, WebP image or a PDF.');
+    else if (dropped.length) showToast('Unsupported file — choose a PNG, JPG, WebP image or a PDF.');
   });
   els.dropzone?.addEventListener('dragenter', (e) => { e.preventDefault(); els.dropzone.classList.add('dragover'); });
   els.dropzone?.addEventListener('dragover', (e) => { e.preventDefault(); els.dropzone.classList.add('dragover'); });
@@ -622,6 +733,54 @@ function bindEvents() {
   els.btnCopy?.addEventListener('click', copyText);
   els.btnTxt?.addEventListener('click', () => downloadText('txt'));
   els.btnMd?.addEventListener('click', () => downloadText('md'));
+  els.btnPdf?.addEventListener('click', downloadSearchablePdf);
+  els.btnJson?.addEventListener('click', downloadJson);
+
+  // Mode tabs (Single file / Batch OCR)
+  els.tabSingle?.addEventListener('click', () => switchMode('single'));
+  els.tabBatch?.addEventListener('click', () => switchMode('batch'));
+  document.querySelectorAll('[data-switch-single]').forEach((a) => a.addEventListener('click', () => switchMode('single')));
+
+  // Pro license UI
+  document.querySelectorAll('[data-open-pro]').forEach((b) => b.addEventListener('click', () => openProModal('activate_button')));
+  document.querySelectorAll('[data-pro-buy]').forEach((a) => a.addEventListener('click', () => track('pro_upgrade_click', { location: a.dataset.proBuy || 'unknown' })));
+  els.btnProClose?.addEventListener('click', closeProModal);
+  els.proModal?.addEventListener('click', (e) => { if (e.target === els.proModal) closeProModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && els.proModal && !els.proModal.hidden) closeProModal(); });
+  els.btnActivate?.addEventListener('click', () => activateLicense(els.licenseKeyInput?.value || ''));
+  els.licenseKeyInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') activateLicense(els.licenseKeyInput.value); });
+  els.btnDeactivate?.addEventListener('click', () => deactivatePro(false));
+  els.layoutCleanup?.addEventListener('change', () => {
+    if (els.layoutCleanup.checked && !pro.active) {
+      els.layoutCleanup.checked = false;
+      openProModal('layout_cleanup');
+    }
+  });
+
+  // Batch OCR UI
+  els.btnBatchChoose?.addEventListener('click', (e) => { e.stopPropagation(); els.batchInput?.click(); });
+  els.batchDrop?.addEventListener('click', (e) => { if (!e.target.closest('button')) els.batchInput?.click(); });
+  els.batchDrop?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); els.batchInput?.click(); } });
+  els.batchInput?.addEventListener('change', () => {
+    const files = Array.from(els.batchInput.files || []);
+    els.batchInput.value = '';
+    if (files.length) addBatchFiles(files);
+  });
+  els.batchDrop?.addEventListener('dragenter', (e) => { e.preventDefault(); els.batchDrop.classList.add('dragover'); });
+  els.batchDrop?.addEventListener('dragover', (e) => { e.preventDefault(); els.batchDrop.classList.add('dragover'); });
+  els.batchDrop?.addEventListener('dragleave', (e) => { if (!els.batchDrop.contains(e.relatedTarget)) els.batchDrop.classList.remove('dragover'); });
+  els.batchDrop?.addEventListener('drop', (e) => { els.batchDrop.classList.remove('dragover'); });
+  els.btnBatchClear?.addEventListener('click', clearBatch);
+  els.btnBatchStart?.addEventListener('click', startBatch);
+  els.btnBatchZip?.addEventListener('click', downloadBatchZip);
+  els.btnBatchCancel?.addEventListener('click', cancelBatch);
+  els.batchList?.addEventListener('click', (e) => {
+    const btn = e.target.closest ? e.target.closest('[data-remove]') : null;
+    if (!btn || batch.running) return;
+    batch.items = batch.items.filter((it) => String(it.id) !== btn.dataset.remove);
+    renderBatchList();
+    updateBatchUI();
+  });
 
   // Mobile navigation
   if (els.navToggle && els.siteNav) {
@@ -669,11 +828,13 @@ async function startFile(file) {
   state.phase = 'processing';
   state.startTime = performance.now();
   state.recognize = null;
+  state.workerLogger = handleWorkerLog;
 
   resetProcessingUI(named, kind, langs);
   setSettingsDisabled(true);
   showPanel('processing');
   updateEngineLine();
+  track('ocr_start', { kind, lang: langs.join('+'), pro: !!pro.active });
 
   try {
     const worker = await ensureWorker(langs, runId);
@@ -682,85 +843,32 @@ async function startFile(file) {
       await worker.setParameters({ tessedit_pageseg_mode: getLayoutMode() });
     } catch (e) { /* keep the engine default if the parameter is rejected */ }
 
-    let pages = [];
+    const hooks = {
+      onPrep: (status, text) => {
+        if (status === 'active') markStep('prep', 'active');
+        if (text != null) els.stepPrepMeta.textContent = text;
+        if (status === 'done') markStep('prep', 'done');
+      },
+      onThumb: (thumb, isPdf) => showThumb(thumb, isPdf),
+      onFirstPdfThumb: (thumb) => { if (!els.procThumb.getAttribute('src')) showThumb(thumb, true); },
+      onOcrStart: () => markStep('ocr', 'active'),
+      onPagesKnown: (total) => { els.stepPrepMeta.textContent = `${total} page${total === 1 ? '' : 's'} · rendered on your device`; },
+      onPageStart: (i, total) => {
+        state.recognize = { page: i, total };
+        if (total > 1) setOcrProgress((i / total) * 100, `Reading page ${i + 1} of ${total}…`);
+        else { setOcrProgress(0, 'Recognizing text… 0%'); els.procTitle.textContent = 'Extracting text…'; }
+      },
+      onPageEmbedded: (i, total) => { setOcrProgress(((i + 1) / total) * 100, `Page ${i + 1} of ${total} · text layer found`); },
+      onPageRenderStart: (i, total) => { if (total > 1) setOcrProgress((i / total) * 100, `Recognizing page ${i + 1} of ${total}… 0%`); },
+    };
 
-    if (kind === 'image') {
-      markStep('prep', 'active');
-      els.stepPrepMeta.textContent = 'Decoding image…';
-      const prepared = await prepareImageFile(named);
-      if (state.runId !== runId) throw new CancelledError();
-      showThumb(prepared.thumb);
-      els.stepPrepMeta.textContent = `${prepared.width}×${prepared.height} ready${prepared.inverted ? ' · dark background inverted' : ''}`;
-      markStep('prep', 'done');
-
-      markStep('ocr', 'active');
-      state.recognize = { page: 0, total: 1 };
-      setOcrProgress(0, 'Recognizing text… 0%');
-      els.procTitle.textContent = 'Extracting text…';
-      const data = await worker.recognize(prepared.canvas);
-      const text = normalizeOcrText(data.data.text);
-      pages.push({
-        label: 'Extracted text',
-        source: 'ocr',
-        confidence: roundConfidence(data.data.confidence),
-        text,
-        words: countWords(text),
-      });
-    } else {
-      markStep('prep', 'active');
-      els.stepPrepMeta.textContent = 'Opening PDF…';
-      let pdf;
-      try {
-        const bytes = new Uint8Array(await named.arrayBuffer());
-        pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
-      } catch (err) {
-        console.warn('[TextOrbit] PDF open failed:', err);
-        throw new UserError('Couldn’t open this PDF. It may be damaged or password-protected.');
-      }
-      if (state.runId !== runId) { try { await pdf.destroy(); } catch (e) {} throw new CancelledError(); }
-      const numPages = pdf.numPages;
-      els.stepPrepMeta.textContent = `${numPages} page${numPages === 1 ? '' : 's'} · rendered on your device`;
-      markStep('prep', 'done');
-      markStep('ocr', 'active');
-
-      for (let i = 1; i <= numPages; i += 1) {
-        if (state.runId !== runId) break;
-        state.recognize = { page: i - 1, total: numPages };
-        setOcrProgress(((i - 1) / numPages) * 100, `Reading page ${i} of ${numPages}…`);
-        const page = await pdf.getPage(i);
-        const embedded = await extractEmbeddedText(page);
-        if (embedded && embedded.length >= 20) {
-          pages.push({
-            label: `Page ${i}`,
-            source: 'pdf',
-            confidence: null,
-            text: embedded,
-            words: countWords(embedded),
-          });
-          setOcrProgress((i / numPages) * 100, `Page ${i} of ${numPages} · text layer found`);
-          continue;
-        }
-        const canvas = await renderPdfPage(page);
-        if (i === 1 && !els.procThumb.getAttribute('src')) showThumb(makeThumb(canvas), true);
-        setOcrProgress(((i - 1) / numPages) * 100, `Recognizing page ${i} of ${numPages}… 0%`);
-        const data = await worker.recognize(canvas);
-        if (state.runId !== runId) break;
-        const text = normalizeOcrText(data.data.text);
-        pages.push({
-          label: `Page ${i}`,
-          source: 'ocr',
-          confidence: roundConfidence(data.data.confidence),
-          text,
-          words: countWords(text),
-        });
-        canvas.width = 0;
-        canvas.height = 0;
-      }
-      try { await pdf.destroy(); } catch (e) { /* ignore */ }
-      if (state.runId !== runId) throw new CancelledError();
-    }
-
+    const { pages, sourcePdfBytes } = await ocrFile(named, kind, {
+      worker, langs,
+      isCancelled: () => state.runId !== runId || state.cancelRequested,
+      hooks,
+    });
     if (state.runId !== runId) throw new CancelledError();
+
     markStep('ocr', 'done');
     els.ocrFill.style.width = '100%';
     els.stepOcrMeta.textContent = 'Done';
@@ -772,12 +880,18 @@ async function startFile(file) {
       langs,
       elapsed: (performance.now() - state.startTime) / 1000,
       pageCount: pages.length,
+      sourcePdfBytes: kind === 'pdf' ? sourcePdfBytes : null,
     };
     state.phase = 'result';
     setSettingsDisabled(false);
     renderResult();
     showPanel('result');
     updateEngineLine();
+    track('ocr_complete', {
+      kind, pages: pages.length, seconds: Number(state.meta.elapsed.toFixed(1)),
+      confidence: state.avgConfidence == null ? '' : state.avgConfidence,
+      lang: langs.join('+'), pro: !!pro.active,
+    });
   } catch (err) {
     if (err instanceof CancelledError || state.cancelRequested || state.runId !== runId) {
       if (state.phase === 'processing') resetToIdle();
@@ -1021,17 +1135,23 @@ function renderResult() {
   els.btnCopy.disabled = allEmpty;
   els.btnTxt.disabled = allEmpty;
   els.btnMd.disabled = allEmpty;
+  if (els.btnPdf) els.btnPdf.disabled = allEmpty;
+  if (els.btnJson) els.btnJson.disabled = allEmpty;
   updateResultStats();
 }
 
 
-function combinedText() {
-  if (!state.pages.length) return '';
-  if (state.pages.length === 1) return state.pages[0].text.trim();
-  return state.pages
+function combinePagesText(pages) {
+  if (!pages || !pages.length) return '';
+  if (pages.length === 1) return pages[0].text.trim();
+  return pages
     .map((p, i) => `--- Page ${i + 1} ---\n${p.text.trim()}`)
     .join('\n\n')
     .trim();
+}
+
+function combinedText() {
+  return combinePagesText(state.pages);
 }
 
 function updateResultStats() {
@@ -1064,6 +1184,7 @@ function updateResultStats() {
 async function copyText() {
   const text = combinedText();
   if (!text) return;
+  track('copy_text', { pages: state.pages.length, pro: false });
   try {
     await navigator.clipboard.writeText(text);
     showToast('Text copied to clipboard');
@@ -1091,14 +1212,40 @@ function safeBaseName(name) {
   return (cleaned || 'text').slice(0, 60);
 }
 
-function buildMarkdown() {
-  const m = state.meta;
-  const avg = state.avgConfidence;
-  const metaBits = [`Language: ${langLabel(m.langs)}`, `${m.pageCount} page${m.pageCount === 1 ? '' : 's'}`];
+function averageConfidence(pages) {
+  const ocrPages = pages.filter((p) => p.source === 'ocr' && p.confidence != null);
+  return ocrPages.length
+    ? Math.round(ocrPages.reduce((a, p) => a + p.confidence, 0) / ocrPages.length)
+    : null;
+}
+
+function buildMarkdownFor(pages, meta) {
+  const avg = averageConfidence(pages);
+  const metaBits = [`Language: ${langLabel(meta.langs)}`, `${pages.length} page${pages.length === 1 ? '' : 's'}`];
   if (avg != null) metaBits.push(`${avg}% average confidence`);
-  const header = `# Extracted text — ${m.file}\n\n_${metaBits.join(' · ')} · Extracted with TextOrbit, 100% in the browser_\n\n`;
-  if (state.pages.length === 1) return header + state.pages[0].text.trim() + '\n';
-  return header + state.pages.map((p, i) => `## Page ${i + 1}\n\n${p.text.trim()}\n`).join('\n');
+  const header = `# Extracted text — ${meta.file}\n\n_${metaBits.join(' · ')} · Extracted with TextOrbit, 100% in the browser_\n\n`;
+  if (pages.length === 1) return header + pages[0].text.trim() + '\n';
+  return header + pages.map((p, i) => `## Page ${i + 1}\n\n${p.text.trim()}\n`).join('\n');
+}
+
+function buildMarkdown() {
+  return buildMarkdownFor(state.pages, state.meta);
+}
+
+function triggerLinkDownload(url, filename) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function triggerBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  triggerLinkDownload(url, filename);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
 function downloadText(kind) {
@@ -1107,15 +1254,1105 @@ function downloadText(kind) {
   if (!content.trim()) return;
   const filename = `${safeBaseName(state.meta.file)}-ocr.${kind}`;
   const mime = kind === 'md' ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8';
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.rel = 'noopener';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  triggerBlobDownload(new Blob([content], { type: mime }), filename);
+  track(kind === 'md' ? 'download_md' : 'download_txt', { pages: state.pages.length, pro: false });
   showToast(`Downloaded ${filename}`);
+}
+
+/* ==========================================================
+   Analytics + Pro + Batch + Searchable PDF
+   ========================================================== */
+
+function track(name, params) {
+  try {
+    if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+  } catch { /* analytics must never break the tool */ }
+}
+
+/* ---------- Layout cleanup (Pro) ---------- */
+function cleanupEnabled() {
+  return !!(pro.active && els.layoutCleanup && els.layoutCleanup.checked);
+}
+
+function cleanupLayoutText(text) {
+  let t = String(text || '');
+  // 1) join hyphenated line breaks: "exam-\nple" or "exam-\n\nple" → "example"
+  t = t.replace(/(\p{Ll})[-\u2010\u2011]\n+(\p{Ll})/gu, '$1$2');
+  // 2) join soft-wrapped lines inside a paragraph: previous line has no sentence end,
+  //    next line starts with a lowercase letter and is not a bullet/heading
+  t = t.replace(/([^\n.!?:;。！？…"”’)\]])\n+(?![-•*#>])(\p{Ll})/gu, '$1 $2');
+  // 3) collapse runs of blank lines
+  return t.replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function cleanupLayoutIfEnabled(raw) {
+  return cleanupEnabled() ? cleanupLayoutText(raw) : raw;
+}
+
+/* ---------- OCR line boxes (for searchable PDF and JSON) ---------- */
+function extractOcrLines(data) {
+  const lines = [];
+  const blocks = (data && data.blocks) || [];
+  for (const block of blocks) {
+    for (const para of block.paragraphs || []) {
+      for (const line of para.lines || []) {
+        const text = String(line.text || '').replace(/\n+$/g, '').replace(/\s+$/g, '');
+        if (!text) continue;
+        const bb = line.bbox || {};
+        if (![bb.x0, bb.y0, bb.x1, bb.y1].every((v) => Number.isFinite(v))) continue;
+        const bl = line.baseline;
+        lines.push({
+          text,
+          confidence: roundConfidence(line.confidence),
+          bbox: { x0: bb.x0, y0: bb.y0, x1: bb.x1, y1: bb.y1 },
+          baseline: bl && Number.isFinite(bl.y0) ? { x0: bl.x0, y0: bl.y0, x1: bl.x1, y1: bl.y1 } : null,
+        });
+      }
+    }
+  }
+  return lines;
+}
+
+function makeJpegDataUrl(canvas) {
+  try { return canvas.toDataURL('image/jpeg', 0.86); } catch (e) { return null; }
+}
+
+/* ---------- Shared OCR pipeline (single file + batch) ---------- */
+async function ocrFile(file, kind, { worker, langs, isCancelled, hooks = {} }) {
+  const cancelled = () => (typeof isCancelled === 'function' ? isCancelled() : false);
+  const pages = [];
+  let sourcePdfBytes = null;
+
+  if (kind === 'image') {
+    hooks.onPrep?.('active', 'Decoding image…');
+    const prepared = await prepareImageFile(file);
+    if (cancelled()) throw new CancelledError();
+    hooks.onThumb?.(prepared.thumb, false);
+    hooks.onPrep?.('done', `${prepared.width}×${prepared.height} ready${prepared.inverted ? ' · dark background inverted' : ''}`);
+    hooks.onOcrStart?.();
+    hooks.onPageStart?.(0, 1);
+    const data = await worker.recognize(prepared.canvas, {}, { blocks: true, text: true });
+    if (cancelled()) throw new CancelledError();
+    const raw = normalizeOcrText(data.data.text);
+    const text = cleanupLayoutIfEnabled(raw);
+    const jpegDataUrl = makeJpegDataUrl(prepared.canvas);
+    const pageObj = {
+      label: 'Extracted text',
+      source: 'ocr',
+      confidence: roundConfidence(data.data.confidence),
+      text,
+      rawText: raw,
+      words: countWords(text),
+      width: prepared.width,
+      height: prepared.height,
+      lines: extractOcrLines(data.data),
+      jpegDataUrl,
+    };
+    pages.push(pageObj);
+    try { prepared.canvas.width = 0; prepared.canvas.height = 0; } catch (e) { /* ignore */ }
+    hooks.onPageDone?.(0, 1, pageObj);
+    return { pages, sourcePdfBytes };
+  }
+
+  // ---- PDF ----
+  hooks.onPrep?.('active', 'Opening PDF…');
+  let pdf;
+  try {
+    const rawBytes = new Uint8Array(await file.arrayBuffer());
+    sourcePdfBytes = rawBytes.slice(); // untouched copy for the searchable PDF export
+    pdf = await pdfjsLib.getDocument({ data: rawBytes }).promise;
+  } catch (err) {
+    console.warn('[TextOrbit] PDF open failed:', err);
+    throw new UserError('Couldn’t open this PDF. It may be damaged or password-protected.');
+  }
+  if (cancelled()) { try { await pdf.destroy(); } catch (e) { /* ignore */ } throw new CancelledError(); }
+  const numPages = pdf.numPages;
+  hooks.onPagesKnown?.(numPages);
+  hooks.onPrep?.('done', `${numPages} page${numPages === 1 ? '' : 's'} · rendered on your device`);
+  hooks.onOcrStart?.();
+
+  for (let i = 1; i <= numPages; i += 1) {
+    if (cancelled()) break;
+    hooks.onPageStart?.(i - 1, numPages);
+    const page = await pdf.getPage(i);
+    const embedded = await extractEmbeddedText(page);
+    if (embedded && embedded.length >= 20) {
+      pages.push({
+        label: `Page ${i}`,
+        source: 'pdf',
+        confidence: null,
+        text: embedded,
+        rawText: embedded,
+        words: countWords(embedded),
+        width: 0,
+        height: 0,
+        lines: null,
+        jpegDataUrl: null,
+      });
+      hooks.onPageEmbedded?.(i - 1, numPages);
+      continue;
+    }
+    const canvas = await renderPdfPage(page);
+    if (i === 1) hooks.onFirstPdfThumb?.(makeThumb(canvas));
+    hooks.onPageRenderStart?.(i - 1, numPages);
+    const data = await worker.recognize(canvas, {}, { blocks: true, text: true });
+    if (cancelled()) { try { canvas.width = 0; canvas.height = 0; } catch (e) { /* ignore */ } break; }
+    const raw = normalizeOcrText(data.data.text);
+    const text = cleanupLayoutIfEnabled(raw);
+    const pageObj = {
+      label: `Page ${i}`,
+      source: 'ocr',
+      confidence: roundConfidence(data.data.confidence),
+      text,
+      rawText: raw,
+      words: countWords(text),
+      width: canvas.width,
+      height: canvas.height,
+      lines: extractOcrLines(data.data),
+      jpegDataUrl: null,
+    };
+    pages.push(pageObj);
+    try { canvas.width = 0; canvas.height = 0; } catch (e) { /* ignore */ }
+    hooks.onPageDone?.(i - 1, numPages, pageObj);
+  }
+  try { await pdf.destroy(); } catch (e) { /* ignore */ }
+  if (cancelled()) throw new CancelledError();
+  return { pages, sourcePdfBytes };
+}
+
+/* ---------- Searchable PDF (pdf-lib + fontkit from jsDelivr) ---------- */
+let pdfLibPromise = null;
+let fontkitPromise = null;
+const fontBytesCache = new Map();
+
+function loadExternalScript(src) {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[data-textorbit-src="${src}"]`);
+    if (existing && existing.dataset.loaded === '1') { resolve(); return; }
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    s.dataset.textorbitSrc = src;
+    s.onload = () => { s.dataset.loaded = '1'; resolve(); };
+    s.onerror = () => {
+      s.remove();
+      reject(new UserError('Couldn’t download the PDF export library. Check your internet connection and try again.'));
+    };
+    document.head.appendChild(s);
+  });
+}
+
+async function ensurePdfLib() {
+  if (window.PDFLib) return window.PDFLib;
+  if (!pdfLibPromise) {
+    pdfLibPromise = (async () => {
+      await loadExternalScript(PDFLIB_URL);
+      if (!window.PDFLib) throw new UserError('Couldn’t load the PDF export library.');
+      return window.PDFLib;
+    })().catch((err) => { pdfLibPromise = null; throw err; });
+  }
+  return pdfLibPromise;
+}
+
+async function ensureFontkit() {
+  if (window.fontkit) return window.fontkit;
+  if (!fontkitPromise) {
+    fontkitPromise = (async () => {
+      await loadExternalScript(FONTKIT_URL);
+      if (!window.fontkit) throw new UserError('Couldn’t load the font engine for searchable PDF export.');
+      return window.fontkit;
+    })().catch((err) => { fontkitPromise = null; throw err; });
+  }
+  return fontkitPromise;
+}
+
+async function loadFontBytes(key) {
+  if (fontBytesCache.has(key)) return fontBytesCache.get(key);
+  let res;
+  try { res = await fetch(PDF_FONTS[key]); } catch (e) { res = null; }
+  if (!res || !res.ok) throw new UserError('Couldn’t download the font needed for the searchable text layer. Check your internet connection.');
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  fontBytesCache.set(key, bytes);
+  return bytes;
+}
+
+function pickScriptFontKey(text, langs) {
+  if (/[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]/.test(text)) return 'hangul';
+  if (/[\u3040-\u30FF\u31F0-\u31FF]/.test(text)) return 'jp';
+  if (/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/.test(text)) {
+    if (Array.isArray(langs)) {
+      if (langs.includes('chi_tra') && !langs.includes('chi_sim')) return 'tc';
+      if (langs.includes('chi_sim')) return 'sc';
+      if (langs.includes('jpn')) return 'jp';
+    }
+    return 'sc';
+  }
+  if (/[\u0400-\u04FF\u0370-\u03FF]/.test(text)) return 'noto';
+  return 'hangul';
+}
+
+async function buildSearchablePdf({ sourcePdfBytes, pages, title, langs }) {
+  const { PDFDocument, StandardFonts } = await ensurePdfLib();
+  const isPdfSource = !!(sourcePdfBytes && sourcePdfBytes.length);
+  let doc;
+  if (isPdfSource) {
+    try { doc = await PDFDocument.load(sourcePdfBytes); }
+    catch (err) { throw new UserError('Couldn’t read this PDF for export. It may be damaged or password-protected.'); }
+  } else {
+    doc = await PDFDocument.create();
+  }
+  const helv = await doc.embedFont(StandardFonts.Helvetica);
+  let fontkitReady = false;
+  const fontCache = { hangul: null, jp: null, sc: null, tc: null, noto: null };
+
+  async function getFont(key) {
+    if (fontCache[key]) return fontCache[key];
+    if (!fontkitReady) { doc.registerFontkit(await ensureFontkit()); fontkitReady = true; }
+    const bytes = await loadFontBytes(key);
+    const f = await doc.embedFont(bytes, { subset: true });
+    fontCache[key] = f;
+    return f;
+  }
+
+  function canEncodeHelvetica(text) {
+    try { helv.encodeText(text); return true; } catch (e) { return false; }
+  }
+
+  let ocrPagesOverlaid = 0;
+  for (let i = 0; i < pages.length; i += 1) {
+    const p = pages[i];
+    if (p.source !== 'ocr' || !p.lines || !p.lines.length) continue;
+    let page;
+    let pageH;
+    let pxPerPtX;
+    let pxPerPtY;
+    if (isPdfSource) {
+      page = doc.getPage(i);
+      const size = page.getSize();
+      pageH = size.height;
+      pxPerPtX = p.width / size.width;
+      pxPerPtY = p.height / size.height;
+    } else {
+      page = doc.addPage([p.width, p.height]);
+      pageH = p.height;
+      pxPerPtX = 1;
+      pxPerPtY = 1;
+      if (p.jpegDataUrl) {
+        try {
+          const bin = await (await fetch(p.jpegDataUrl)).arrayBuffer();
+          const img = await doc.embedJpg(new Uint8Array(bin));
+          page.drawImage(img, { x: 0, y: 0, width: p.width, height: p.height });
+        } catch (e) { /* page without background image — text layer still added */ }
+      }
+    }
+    for (const line of p.lines) {
+      const text = String(line.text || '').replace(/\s+/g, ' ').trim();
+      if (!text) continue;
+      const bb = line.bbox;
+      const heightPx = Math.max(4, bb.y1 - bb.y0);
+      const size = Math.max(4, Math.min(96, (heightPx / pxPerPtY) * 0.86));
+      const x = Math.max(0, bb.x0 / pxPerPtX);
+      const baselinePx = line.baseline && Number.isFinite(line.baseline.y0) ? line.baseline.y0 : bb.y1;
+      const y = pageH - baselinePx / pxPerPtY;
+      try {
+        let font = helv;
+        if (!canEncodeHelvetica(text)) font = await getFont(pickScriptFontKey(text, langs));
+        page.drawText(text, { x, y, size, font, opacity: 0 });
+      } catch (err) {
+        try {
+          const font = await getFont(pickScriptFontKey(text, langs));
+          page.drawText(text, { x, y, size, font, opacity: 0 });
+        } catch (e2) { /* skip a line that cannot be encoded so the export still succeeds */ }
+      }
+    }
+    ocrPagesOverlaid += 1;
+  }
+
+  try {
+    doc.setTitle(title || 'TextOrbit OCR');
+    doc.setProducer('TextOrbit Pro (in-browser OCR)');
+    doc.setCreator('TextOrbit');
+  } catch (e) { /* metadata is optional */ }
+  const bytes = await doc.save();
+  return { bytes, ocrPagesOverlaid };
+}
+
+function buildJsonFor(pages, meta, avgConfidence) {
+  return JSON.stringify({
+    app: 'TextOrbit',
+    version: APP_VERSION,
+    exportedAt: new Date().toISOString(),
+    file: meta.file,
+    kind: meta.kind,
+    languages: meta.langs,
+    pageCount: pages.length,
+    averageConfidence: avgConfidence == null ? null : avgConfidence,
+    pages: pages.map((p, i) => ({
+      page: i + 1,
+      label: p.label,
+      source: p.source === 'pdf' ? 'embedded_text' : 'ocr',
+      confidence: p.confidence == null ? null : p.confidence,
+      words: countWords(p.text),
+      characters: p.text.length,
+      text: p.text,
+      lines: (p.lines || []).map((l) => ({ text: l.text, confidence: l.confidence, bbox: l.bbox })),
+    })),
+  }, null, 2);
+}
+
+function downloadJson() {
+  if (!state.meta || !state.pages.length) return;
+  if (!requirePro('json_export')) return;
+  const content = buildJsonFor(state.pages, state.meta, state.avgConfidence);
+  const filename = `${safeBaseName(state.meta.file)}-ocr.json`;
+  triggerBlobDownload(new Blob([content], { type: 'application/json;charset=utf-8' }), filename);
+  track('json_download', { pages: state.pages.length, pro: true });
+  showToast(`Downloaded ${filename}`);
+}
+
+let searchablePdfBusy = false;
+async function downloadSearchablePdf() {
+  if (!state.meta || !state.pages.length || searchablePdfBusy) return;
+  if (!requirePro('searchable_pdf')) return;
+  searchablePdfBusy = true;
+  const prevHtml = els.btnPdf ? els.btnPdf.innerHTML : '';
+  if (els.btnPdf) { els.btnPdf.disabled = true; els.btnPdf.textContent = 'Building PDF…'; }
+  try {
+    const meta = state.meta;
+    const { bytes, ocrPagesOverlaid } = await buildSearchablePdf({
+      sourcePdfBytes: meta.kind === 'pdf' ? meta.sourcePdfBytes : null,
+      pages: state.pages,
+      title: `${safeBaseName(meta.file)} — TextOrbit OCR`,
+      langs: meta.langs,
+    });
+    const filename = `${safeBaseName(meta.file)}-searchable.pdf`;
+    triggerBlobDownload(new Blob([bytes], { type: 'application/pdf' }), filename);
+    track('searchable_pdf_download', { pages: state.pages.length, ocr_pages: ocrPagesOverlaid, pro: true });
+    showToast(`Downloaded ${filename} — text is now selectable and searchable`);
+  } catch (err) {
+    console.warn('[TextOrbit] searchable PDF failed:', err);
+    showToast(err instanceof UserError ? err.message : 'Couldn’t build the searchable PDF. Try again.');
+  } finally {
+    searchablePdfBusy = false;
+    if (els.btnPdf) {
+      els.btnPdf.innerHTML = prevHtml;
+      els.btnPdf.disabled = combinedText().trim().length === 0;
+    }
+  }
+}
+
+/* ---------- Pro license (Gumroad) ---------- */
+function maskKey(key) {
+  const k = String(key || '');
+  if (k.length <= 8) return '••••';
+  return `${k.slice(0, 4)}…${k.slice(-4)}`;
+}
+
+function readStoredLicense() {
+  try {
+    const raw = localStorage.getItem(PRO_STORAGE_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (d && typeof d.key === 'string' && d.key && d.productId === GUMROAD_PRODUCT_ID) return d;
+  } catch { /* corrupt or blocked storage */ }
+  return null;
+}
+
+function persistLicense() {
+  try {
+    localStorage.setItem(PRO_STORAGE_KEY, JSON.stringify({
+      key: pro.key, productId: GUMROAD_PRODUCT_ID, email: pro.email || '',
+      activatedAt: pro.activatedAt, checkedAt: pro.checkedAt,
+    }));
+  } catch { /* private mode — Pro stays active for this tab only */ }
+}
+
+async function verifyLicenseWithGumroad(key) {
+  const body = new URLSearchParams();
+  body.set('product_id', GUMROAD_PRODUCT_ID);
+  body.set('license_key', key);
+  body.set('increment_uses_count', 'false');
+  const res = await fetch(GUMROAD_VERIFY_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString(),
+  });
+  let data = null;
+  try { data = await res.json(); } catch { data = null; }
+  return { status: res.status, data };
+}
+
+function licensePurchaseProblem(p) {
+  if (!p) return null;
+  if (p.refunded) return 'This license was refunded and is no longer active.';
+  if (p.chargebacked) return 'This license was charged back and is no longer active.';
+  if (p.disputed) return 'This license is under a payment dispute and is not active.';
+  if (p.product_id && p.product_id !== GUMROAD_PRODUCT_ID) return 'This key belongs to a different product.';
+  return null;
+}
+
+function setLicenseStatus(message, kind) {
+  if (!els.licenseStatus) return;
+  els.licenseStatus.textContent = message || '';
+  els.licenseStatus.className = 'license-status' + (kind ? ' is-' + kind : '');
+}
+
+function setProPill(el, on) {
+  if (!el) return;
+  el.textContent = on ? 'Unlocked' : 'Pro';
+  el.classList.toggle('is-unlocked', on);
+}
+
+function applyProState() {
+  const on = !!pro.active;
+  document.body.classList.toggle('pro-active', on);
+  if (els.batchLocked) els.batchLocked.hidden = on;
+  if (els.batchApp) els.batchApp.hidden = !on;
+  setProPill(els.batchProPill, on);
+  setProPill(els.pdfProPill, on);
+  setProPill(els.jsonProPill, on);
+  setProPill(els.cleanupProPill, on);
+  if (!on && els.layoutCleanup) els.layoutCleanup.checked = false;
+  if (els.proState) els.proState.classList.toggle('is-active', on);
+  if (els.proStateText) {
+    els.proStateText.textContent = on
+      ? `Pro is active on this browser (license ${maskKey(pro.key)}).`
+      : 'Pro is not active on this browser yet.';
+  }
+  if (els.proActivateBtn) els.proActivateBtn.textContent = on ? 'Manage license' : 'Already bought? Activate license';
+  if (els.modalActivate) els.modalActivate.hidden = on;
+  if (els.modalActive) els.modalActive.hidden = !on;
+  if (els.modalActiveKey) {
+    els.modalActiveKey.textContent = on
+      ? `License: ${maskKey(pro.key)}${pro.email ? ' · ' + pro.email : ''}${pro.activatedAt ? ' · activated ' + new Date(pro.activatedAt).toLocaleDateString() : ''}`
+      : '';
+  }
+}
+
+function requirePro(location) {
+  if (pro.active) return true;
+  openProModal(location);
+  return false;
+}
+
+async function activateLicense(rawKey) {
+  const key = String(rawKey || '').trim();
+  if (!key) { setLicenseStatus('Paste your Gumroad license key first.', 'error'); return; }
+  if (key.length < 8) { setLicenseStatus('That doesn’t look like a Gumroad license key. Paste the full key from your receipt.', 'error'); return; }
+  setLicenseStatus('Verifying your license with Gumroad…', 'pending');
+  if (els.btnActivate) els.btnActivate.disabled = true;
+  try {
+    const { data } = await verifyLicenseWithGumroad(key);
+    if (data && data.success === true) {
+      const p = data.purchase || {};
+      const problem = licensePurchaseProblem(p);
+      if (problem) {
+        setLicenseStatus(problem, 'error');
+        track('pro_activate', { result: 'inactive' });
+        return;
+      }
+      const now = Date.now();
+      pro = { active: true, key, email: p.email || '', activatedAt: now, checkedAt: now };
+      persistLicense();
+      applyProState();
+      setLicenseStatus('Pro unlocked on this browser. Batch OCR, searchable PDF and JSON export are ready.', 'success');
+      showToast('Pro unlocked on this browser.');
+      track('pro_activate', { result: 'success' });
+      if (els.licenseKeyInput) els.licenseKeyInput.value = '';
+    } else {
+      setLicenseStatus('That license key wasn’t recognized for TextOrbit Pro. Check for typos and paste the key from your Gumroad receipt.', 'error');
+      track('pro_activate', { result: 'invalid' });
+    }
+  } catch {
+    setLicenseStatus('Couldn’t reach Gumroad to verify the key. Check your connection and try again.', 'error');
+    track('pro_activate', { result: 'error' });
+  } finally {
+    if (els.btnActivate) els.btnActivate.disabled = false;
+  }
+}
+
+function deactivatePro(silent) {
+  pro = { active: false, key: '', email: '', activatedAt: 0, checkedAt: 0 };
+  try { localStorage.removeItem(PRO_STORAGE_KEY); } catch { /* ignore */ }
+  applyProState();
+  setLicenseStatus('', '');
+  if (!silent) {
+    showToast('Pro deactivated on this browser.');
+    track('pro_deactivate', {});
+  }
+}
+
+async function revalidateLicense() {
+  if (!pro.active || revalidatedThisLoad) return;
+  revalidatedThisLoad = true;
+  try {
+    const { data } = await verifyLicenseWithGumroad(pro.key);
+    if (data && data.success === true) {
+      const problem = licensePurchaseProblem(data.purchase || {});
+      if (problem) { deactivatePro(true); showToast(problem); return; }
+      pro.checkedAt = Date.now();
+      persistLicense();
+    } else if (data && data.success === false) {
+      deactivatePro(true);
+      showToast('This Pro license is no longer valid. Please check your Gumroad receipt.');
+    }
+  } catch { /* offline — keep the locally verified license */ }
+}
+
+function initPro() {
+  const stored = readStoredLicense();
+  if (stored) {
+    pro = { active: true, key: stored.key, email: stored.email || '', activatedAt: stored.activatedAt || 0, checkedAt: stored.checkedAt || 0 };
+  }
+  applyProState();
+  if (pro.active && Date.now() - (pro.checkedAt || 0) > PRO_RECHECK_MS) revalidateLicense();
+}
+
+function openProModal(source) {
+  if (!els.proModal) return;
+  if (source) track('pro_gate_click', { location: source });
+  els.proModal.hidden = false;
+  requestAnimationFrame(() => els.proModal.classList.add('open'));
+  document.body.classList.add('modal-open');
+  setLicenseStatus('', '');
+  if (!pro.active) setTimeout(() => { try { els.licenseKeyInput?.focus(); } catch { /* noop */ } }, 60);
+  applyProState();
+}
+
+function closeProModal() {
+  if (!els.proModal) return;
+  els.proModal.classList.remove('open');
+  els.proModal.hidden = true;
+  document.body.classList.remove('modal-open');
+}
+
+/* ---------- Batch OCR (Pro) ---------- */
+function isBatchMode() {
+  return !!(els.paneBatch && els.paneBatch.classList.contains('active'));
+}
+
+function switchMode(mode) {
+  const isBatch = mode === 'batch';
+  els.tabSingle?.classList.toggle('active', !isBatch);
+  els.tabSingle?.setAttribute('aria-selected', String(!isBatch));
+  els.tabBatch?.classList.toggle('active', isBatch);
+  els.tabBatch?.setAttribute('aria-selected', String(isBatch));
+  els.paneSingle?.classList.toggle('active', !isBatch);
+  els.paneBatch?.classList.toggle('active', isBatch);
+  if (isBatch && !pro.active) track('pro_gate_click', { location: 'batch_tab' });
+}
+
+function resetItemResult(it) {
+  it.status = 'queued';
+  it.progress = 0;
+  it.pages = [];
+  it.error = '';
+  it.langs = null;
+  it.sourcePdfBytes = null;
+  it.thumb = null;
+  it.elapsed = 0;
+}
+
+function addBatchFiles(fileList) {
+  const files = Array.from(fileList || []);
+  let added = 0;
+  let rejected = 0;
+  let tooBig = 0;
+  let over = 0;
+  for (const f of files) {
+    if (batch.items.length >= BATCH_LIMIT) { over += 1; continue; }
+    const kind = classifyFile(f);
+    if (!kind) { rejected += 1; continue; }
+    if (f.size > MAX_FILE_BYTES) { tooBig += 1; continue; }
+    batch.items.push({
+      id: ++batch.seq,
+      file: f,
+      name: f.name || 'file',
+      kind,
+      base: safeBaseName(f.name || 'file'),
+      status: 'queued',
+      progress: 0,
+      pages: [],
+      error: '',
+      langs: null,
+      sourcePdfBytes: null,
+      thumb: null,
+      elapsed: 0,
+    });
+    added += 1;
+  }
+  if (over) showToast(`A batch holds up to ${BATCH_LIMIT} files — ${over} extra file${over === 1 ? '' : 's'} were not added.`);
+  else if (tooBig) showToast(`${tooBig} file${tooBig === 1 ? ' is' : 's are'} larger than 100 MB and were skipped.`);
+  else if (rejected && !added) showToast('Unsupported file — choose PNG, JPG, WebP images or PDFs.');
+  else if (rejected) showToast(`${rejected} unsupported file${rejected === 1 ? '' : 's'} skipped.`);
+  else if (added) showToast(`Added ${added} file${added === 1 ? '' : 's'} to the batch`);
+  renderBatchList();
+  updateBatchUI();
+}
+
+function batchStatusLabel(it) {
+  if (it.status === 'queued') return 'Queued';
+  if (it.status === 'processing') return 'OCR…';
+  if (it.status === 'done') return 'Done';
+  if (it.status === 'error') return 'Error';
+  return it.status;
+}
+
+function renderBatchList() {
+  if (!els.batchList) return;
+  els.batchList.innerHTML = '';
+  batch.items.forEach((it) => {
+    const li = document.createElement('li');
+    li.className = 'batch-item';
+    li.dataset.id = String(it.id);
+    li.dataset.status = it.status;
+
+    const thumb = document.createElement('div');
+    thumb.className = `batch-thumb is-${it.kind}`;
+    if (it.thumb) {
+      const img = document.createElement('img');
+      img.src = it.thumb;
+      img.alt = '';
+      thumb.append(img);
+    } else {
+      thumb.textContent = it.kind === 'pdf' ? 'PDF' : 'IMG';
+    }
+
+    const info = document.createElement('div');
+    info.className = 'batch-info';
+    const name = document.createElement('div');
+    name.className = 'batch-name';
+    name.textContent = it.name;
+    const meta = document.createElement('div');
+    meta.className = 'batch-meta';
+    if (it.status === 'done') {
+      const avg = averageConfidence(it.pages);
+      meta.textContent = `${it.pages.length} page${it.pages.length === 1 ? '' : 's'} · ${langLabel(it.langs || [])}${avg != null ? ` · ${avg}% confidence` : ' · text layer'} · ${it.elapsed.toFixed(1)}s`;
+    } else if (it.status === 'error') {
+      meta.textContent = it.error || 'Failed';
+    } else if (it.status === 'processing') {
+      const c = batch.cur && batch.cur.item === it ? batch.cur : null;
+      const pg = c && (c.pageTotal || 1) > 1 ? ` · page ${Math.min(c.pageTotal, c.pageIndex + 1)} of ${c.pageTotal}` : '';
+      meta.textContent = `${it.kind === 'pdf' ? 'PDF' : 'Image'} · OCR running…${pg}`;
+    } else {
+      meta.textContent = it.kind === 'pdf' ? 'PDF · queued' : 'Image · queued';
+    }
+    info.append(name, meta);
+
+    const actions = document.createElement('div');
+    actions.className = 'batch-item-actions';
+    const chip = document.createElement('span');
+    chip.className = 'batch-chip';
+    chip.dataset.chip = it.status;
+    chip.textContent = batchStatusLabel(it);
+    actions.append(chip);
+    if (!batch.running) {
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'btn btn-ghost btn-sm';
+      rm.textContent = '×';
+      rm.setAttribute('aria-label', `Remove ${it.name}`);
+      rm.dataset.remove = String(it.id);
+      actions.append(rm);
+    }
+    li.append(thumb, info, actions);
+    els.batchList.append(li);
+  });
+}
+
+function updateBatchUI() {
+  const total = batch.items.length;
+  const doneCount = batch.items.filter((it) => it.status === 'done').length;
+  if (els.btnBatchStart) {
+    els.btnBatchStart.disabled = batch.running || total === 0;
+    els.btnBatchStart.textContent = batch.running ? 'OCR running…' : (total ? `Start OCR (${total})` : 'Start OCR');
+  }
+  if (els.btnBatchZip) {
+    els.btnBatchZip.disabled = batch.running || batch.zipBusy || doneCount === 0;
+    els.btnBatchZip.textContent = batch.zipBusy ? 'Building ZIP…' : (doneCount ? `Download ZIP (${doneCount})` : 'Download ZIP');
+  }
+  if (els.btnBatchClear) els.btnBatchClear.disabled = batch.running || total === 0;
+  if (els.btnBatchCancel) els.btnBatchCancel.disabled = !batch.running;
+}
+
+function clearBatch() {
+  if (batch.running) return;
+  batch.items = [];
+  if (els.batchProgress) els.batchProgress.hidden = true;
+  renderBatchList();
+  updateBatchUI();
+}
+
+function updateBatchProgress() {
+  if (!els.batchProgress || !batch.items.length) return;
+  const cur = batch.cur;
+  let overall = 0;
+  if (batch.phase === 'engine') {
+    overall = Math.min(10, (batch.loadProgress || 0) * 10);
+    els.batchProgressText.textContent = batch.engineLabel || 'Loading OCR engine & language pack…';
+  } else if (cur) {
+    const frac = (cur.pageIndex + Math.min(1, Math.max(0, cur.pageProgress || 0))) / Math.max(1, cur.pageTotal || 1);
+    overall = ((cur.index + Math.min(1, Math.max(0, frac))) / batch.items.length) * 100;
+    const pg = (cur.pageTotal || 1) > 1 ? ` · page ${Math.min(cur.pageTotal, cur.pageIndex + 1)} of ${cur.pageTotal}` : '';
+    els.batchProgressText.textContent = `OCR ${cur.index + 1}/${batch.items.length} · ${cur.name}${pg}${cur.label ? ' — ' + cur.label : ''}`;
+  }
+  els.batchFillBar.style.width = `${Math.max(0, Math.min(100, overall)).toFixed(1)}%`;
+  const row = cur && cur.item && els.batchList ? els.batchList.querySelector(`[data-id="${cur.item.id}"]`) : null;
+  const meta = row ? row.querySelector('.batch-meta') : null;
+  if (meta && cur.item.status === 'processing') {
+    const pg = (cur.pageTotal || 1) > 1 ? ` · page ${Math.min(cur.pageTotal, cur.pageIndex + 1)} of ${cur.pageTotal}` : '';
+    meta.textContent = `${cur.item.kind === 'pdf' ? 'PDF' : 'Image'} · OCR running…${pg}`;
+  }
+}
+
+function batchWorkerLog(m) {
+  if (!batch.running) return;
+  const p = typeof m.progress === 'number' ? Math.max(0, Math.min(1, m.progress)) : 0;
+  switch (m.status) {
+    case 'loading tesseract core':
+      batch.phase = 'engine'; batch.loadProgress = p * 0.18; batch.engineLabel = `Loading OCR engine… ${Math.round(p * 100)}%`;
+      updateBatchProgress(); break;
+    case 'initializing tesseract':
+      batch.phase = 'engine'; batch.loadProgress = 0.2; batch.engineLabel = 'Starting the OCR engine…'; updateBatchProgress(); break;
+    case 'loading language traineddata':
+      batch.phase = 'engine'; batch.loadProgress = 0.22 + p * 0.73; batch.engineLabel = `Loading ${langLabel(getLangs())} language pack… ${Math.round(p * 100)}%`;
+      updateBatchProgress(); break;
+    case 'initializing api':
+      batch.phase = 'engine'; batch.loadProgress = 0.97; batch.engineLabel = 'Preparing the recognizer…'; updateBatchProgress(); break;
+    case 'recognizing text':
+      batch.phase = 'ocr';
+      if (batch.cur) { batch.cur.pageProgress = p; batch.cur.label = `${Math.round(p * 100)}%`; }
+      updateBatchProgress(); break;
+    default: break;
+  }
+}
+
+async function startBatch() {
+  if (batch.running || !batch.items.length) return;
+  if (!requirePro('batch_start')) return;
+  const items = batch.items;
+  const langs = getLangs();
+  const langKey = langs.join('+');
+  batch.running = true;
+  batch.cancelRequested = false;
+  batch.zipBusy = false;
+  batch.runId += 1;
+  const runId = batch.runId;
+  batch.cur = null;
+  batch.phase = 'engine';
+  batch.loadProgress = 0;
+  items.forEach((it) => { resetItemResult(it); it.langs = langs.slice(); });
+  state.workerLogger = batchWorkerLog;
+  els.batchProgress.hidden = false;
+  els.batchFillBar.style.width = '0%';
+  els.batchProgressText.textContent = 'Preparing…';
+  renderBatchList();
+  updateBatchUI();
+
+  const t0 = performance.now();
+  let ok = 0;
+  let failed = 0;
+  let totalPages = 0;
+  track('batch_start', { file_count: items.length, lang: langKey, pro: true });
+
+  try {
+    const worker = await ensureWorkerCore(langs, () => batch.cancelRequested || batch.runId !== runId, {
+      onCached: () => { batch.phase = 'ocr'; updateBatchProgress(); },
+      onLoadStart: () => { batch.phase = 'engine'; batch.loadProgress = 0; batch.engineLabel = `Loading OCR engine & ${langLabel(langs)} language pack…`; updateBatchProgress(); },
+      onLoaded: () => { batch.phase = 'ocr'; },
+    });
+    if (batch.cancelRequested || batch.runId !== runId) throw new CancelledError();
+    try { await worker.setParameters({ tessedit_pageseg_mode: getLayoutMode() }); } catch (e) { /* ignore */ }
+
+    for (let i = 0; i < items.length; i += 1) {
+      if (batch.cancelRequested || batch.runId !== runId) break;
+      const it = items[i];
+      it.status = 'processing';
+      batch.cur = { index: i, item: it, name: it.name, pageIndex: 0, pageTotal: 1, pageProgress: 0, label: '' };
+      batch.phase = 'ocr';
+      renderBatchList();
+      updateBatchProgress();
+      const itemStart = performance.now();
+      try {
+        const hooks = {
+          onThumb: (thumb) => { it.thumb = thumb; },
+          onFirstPdfThumb: (thumb) => { if (!it.thumb) it.thumb = thumb; },
+          onPagesKnown: (total) => { if (batch.cur && batch.cur.item === it) { batch.cur.pageTotal = total; updateBatchProgress(); } },
+          onPageStart: (pageIdx, total) => { if (batch.cur && batch.cur.item === it) { batch.cur.pageIndex = pageIdx; batch.cur.pageTotal = total; batch.cur.pageProgress = 0; batch.cur.label = ''; updateBatchProgress(); } },
+          onPageEmbedded: () => { if (batch.cur && batch.cur.item === it) { batch.cur.pageProgress = 1; batch.cur.label = 'text layer'; updateBatchProgress(); } },
+          onPageRenderStart: () => { if (batch.cur && batch.cur.item === it) { batch.cur.pageProgress = 0; batch.cur.label = ''; updateBatchProgress(); } },
+        };
+        const res = await ocrFile(it.file, it.kind, {
+          worker, langs,
+          isCancelled: () => batch.cancelRequested || batch.runId !== runId,
+          hooks,
+        });
+        it.pages = res.pages;
+        it.sourcePdfBytes = res.sourcePdfBytes;
+        it.elapsed = (performance.now() - itemStart) / 1000;
+        it.status = 'done';
+        it.progress = 1;
+        ok += 1;
+        totalPages += res.pages.length;
+      } catch (err) {
+        if (err instanceof CancelledError || batch.cancelRequested || batch.runId !== runId) { it.status = 'queued'; break; }
+        console.warn('[TextOrbit] batch item failed:', it.name, err);
+        it.status = 'error';
+        it.error = err instanceof UserError ? err.message : 'Couldn’t read this file.';
+        failed += 1;
+      }
+      renderBatchList();
+      updateBatchProgress();
+    }
+
+    if (batch.cancelRequested || batch.runId !== runId) {
+      items.forEach((it) => { if (it.status === 'processing') it.status = 'queued'; });
+      showToast('Batch cancelled');
+    } else {
+      const secs = (performance.now() - t0) / 1000;
+      track('batch_complete', { file_count: items.length, ok, failed, pages: totalPages, seconds: Number(secs.toFixed(1)), pro: true });
+      showToast(failed === 0
+        ? `Batch complete — ${ok} file${ok === 1 ? '' : 's'} ready. Download the ZIP.`
+        : `Batch finished: ${ok} done, ${failed} failed.`);
+    }
+  } catch (err) {
+    if (err instanceof CancelledError) {
+      showToast('Batch cancelled');
+    } else {
+      console.warn('[TextOrbit] batch failed:', err);
+      showToast(err instanceof UserError ? err.message : 'Batch failed. Check the list and try again.');
+      items.forEach((it) => { if (it.status === 'processing') { it.status = 'error'; it.error = 'Batch stopped'; } });
+    }
+  } finally {
+    batch.running = false;
+    batch.cur = null;
+    state.workerLogger = handleWorkerLog;
+    renderBatchList();
+    updateBatchUI();
+  }
+}
+
+function cancelBatch() {
+  if (!batch.running) return;
+  batch.cancelRequested = true;
+  batch.runId += 1;
+  if (els.btnBatchCancel) els.btnBatchCancel.disabled = true;
+  if (els.batchProgressText) els.batchProgressText.textContent = 'Cancelling…';
+  const w = state.worker;
+  state.worker = null;
+  state.workerLangs = null;
+  if (w) { try { w.terminate(); } catch (e) { /* ignore */ } }
+}
+
+function buildBatchIndexMarkdown(manifest) {
+  const lines = [
+    '# TextOrbit batch export', '',
+    `_Exported ${manifest.exportedAt} · ${manifest.files.length} file${manifest.files.length === 1 ? '' : 's'} · 100% in the browser_`, '',
+    '| File | Pages | Words | Average confidence | Outputs |',
+    '| --- | --- | --- | --- | --- |',
+  ];
+  manifest.files.forEach((f) => {
+    lines.push(`| ${f.file} | ${f.pages} | ${f.words} | ${f.averageConfidence == null ? 'text layer' : f.averageConfidence + '%'} | ${f.outputs.join(', ')} |`);
+  });
+  lines.push('', '## Files', '');
+  manifest.files.forEach((f) => {
+    lines.push(
+      `### ${f.file}`, '',
+      `- Kind: ${f.kind}`,
+      `- Pages: ${f.pages}`,
+      `- Words: ${f.words}`,
+      `- Average confidence: ${f.averageConfidence == null ? 'text layer (no OCR needed)' : f.averageConfidence + '%'}`,
+      `- Outputs: ${f.outputs.join(', ')}`, ''
+    );
+  });
+  return lines.join('\n') + '\n';
+}
+
+async function downloadBatchZip() {
+  if (batch.running || batch.zipBusy) return;
+  const doneItems = batch.items.filter((it) => it.status === 'done' && it.pages && it.pages.length);
+  if (!doneItems.length) return;
+  if (!requirePro('zip_download')) return;
+  batch.zipBusy = true;
+  updateBatchUI();
+  els.batchProgress.hidden = false;
+  els.batchFillBar.style.width = '0%';
+  try {
+    const includePdf = !!(els.batchIncludePdf && els.batchIncludePdf.checked);
+    const encoder = new TextEncoder();
+    const entries = [];
+    const used = new Map();
+    const manifest = {
+      app: 'TextOrbit', version: APP_VERSION, export: 'batch',
+      exportedAt: new Date().toISOString(), includeSearchablePdf: includePdf, files: [],
+    };
+    for (let i = 0; i < doneItems.length; i += 1) {
+      const it = doneItems[i];
+      let base = it.base || 'file';
+      const n = (used.get(base) || 0) + 1;
+      used.set(base, n);
+      if (n > 1) base = `${base}-${n}`;
+      els.batchProgressText.textContent = `Building ZIP… ${i + 1}/${doneItems.length} · ${it.name}`;
+      els.batchFillBar.style.width = `${((i / doneItems.length) * 100).toFixed(1)}%`;
+      const langs = it.langs || [];
+      const avg = averageConfidence(it.pages);
+      const textOut = combinePagesText(it.pages);
+      const outputs = [`${base}.txt`, `${base}.md`, `${base}.json`];
+      entries.push({ name: `${base}.txt`, data: encoder.encode(textOut + '\n') });
+      entries.push({ name: `${base}.md`, data: encoder.encode(buildMarkdownFor(it.pages, { file: it.name, langs })) });
+      entries.push({ name: `${base}.json`, data: encoder.encode(buildJsonFor(it.pages, { file: it.name, kind: it.kind, langs }, avg)) });
+      let pdfState = includePdf ? 'error' : 'not_requested';
+      if (includePdf) {
+        try {
+          const { bytes, ocrPagesOverlaid } = await buildSearchablePdf({
+            sourcePdfBytes: it.kind === 'pdf' ? it.sourcePdfBytes : null,
+            pages: it.pages,
+            title: `${it.name} — TextOrbit OCR`,
+            langs,
+          });
+          if (ocrPagesOverlaid > 0 || it.kind === 'pdf') {
+            entries.push({ name: `${base}-searchable.pdf`, data: bytes });
+            outputs.push(`${base}-searchable.pdf`);
+            pdfState = 'included';
+          } else {
+            pdfState = 'no_ocr_pages';
+          }
+        } catch (err) {
+          console.warn('[TextOrbit] batch searchable PDF failed for', it.name, err);
+          pdfState = 'error';
+        }
+      }
+      manifest.files.push({
+        file: it.name, kind: it.kind, pages: it.pages.length,
+        words: countWords(textOut), characters: textOut.length,
+        averageConfidence: avg, searchablePdf: pdfState, outputs,
+      });
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    els.batchProgressText.textContent = 'Writing ZIP…';
+    entries.unshift({ name: 'manifest.json', data: encoder.encode(JSON.stringify(manifest, null, 2)) });
+    entries.unshift({ name: 'index.md', data: encoder.encode(buildBatchIndexMarkdown(manifest)) });
+    const zipBytes = await buildZip(entries);
+    const filename = 'textorbit-batch.zip';
+    triggerBlobDownload(new Blob([zipBytes], { type: 'application/zip' }), filename);
+    els.batchFillBar.style.width = '100%';
+    track('zip_download', { file_count: doneItems.length, entries: entries.length, bytes: zipBytes.length, include_pdf: includePdf, pro: true });
+    showToast(`Saved ${filename} — ${doneItems.length} file${doneItems.length === 1 ? '' : 's'}`);
+  } catch (err) {
+    console.warn('[TextOrbit] ZIP failed:', err);
+    showToast('Couldn’t build the ZIP. Try again with fewer files.');
+  } finally {
+    batch.zipBusy = false;
+    els.batchProgress.hidden = true;
+    updateBatchUI();
+  }
+}
+
+/* ---------- Local ZIP writer (Store/Deflate, no dependencies) ---------- */
+let CRC_TABLE = null;
+function crcTable() {
+  if (CRC_TABLE) return CRC_TABLE;
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    table[n] = c >>> 0;
+  }
+  CRC_TABLE = table;
+  return table;
+}
+function crc32(bytes) {
+  const table = crcTable();
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ table[(crc ^ bytes[i]) & 0xFF];
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function dosDateTime(d) {
+  const time = ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((Math.floor(d.getSeconds() / 2)) & 31);
+  const date = (((d.getFullYear() - 1980) & 127) << 9) | (((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31);
+  return { time, date };
+}
+async function deflateRaw(bytes) {
+  if (typeof CompressionStream === 'undefined' || typeof Response === 'undefined') return null;
+  try {
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  } catch { return null; }
+}
+async function buildZip(entries, onProgress) {
+  const encoder = new TextEncoder();
+  const stamp = dosDateTime(new Date());
+  const parts = [];
+  const central = [];
+  let offset = 0;
+  for (let i = 0; i < entries.length; i++) {
+    const nameBytes = encoder.encode(entries[i].name);
+    const raw = entries[i].data;
+    const crc = crc32(raw);
+    let method = 0;
+    let payload = raw;
+    if (raw.length > 512) {
+      const deflated = await deflateRaw(raw);
+      if (deflated && deflated.length < raw.length) { method = 8; payload = deflated; }
+    }
+    const local = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, method, true);
+    lv.setUint16(10, stamp.time, true);
+    lv.setUint16(12, stamp.date, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, payload.length, true);
+    lv.setUint32(22, raw.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    local.set(nameBytes, 30);
+    parts.push(local, payload);
+
+    const cd = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, method, true);
+    cv.setUint16(12, stamp.time, true);
+    cv.setUint16(14, stamp.date, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, payload.length, true);
+    cv.setUint32(24, raw.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    cd.set(nameBytes, 46);
+    central.push(cd);
+    offset += local.length + payload.length;
+    if (typeof onProgress === 'function') onProgress(i + 1, entries.length);
+  }
+  let centralSize = 0;
+  for (let j = 0; j < central.length; j++) centralSize += central[j].length;
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+  const total = offset + centralSize + eocd.length;
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (let p = 0; p < parts.length; p++) { out.set(parts[p], pos); pos += parts[p].length; }
+  for (let q = 0; q < central.length; q++) { out.set(central[q], pos); pos += central[q].length; }
+  out.set(eocd, pos);
+  return out;
 }

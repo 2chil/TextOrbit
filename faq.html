@@ -3,8 +3,28 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('textorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-QWVEWHZT72');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QWVEWHZT72"></script>
 <title>FAQ — TextOrbit Free On-Device OCR (Images &amp; Scanned PDFs)</title>
-<meta name="description" content="Answers about TextOrbit's free browser OCR: privacy, accuracy, supported languages, multi-page PDFs, licensing, offline use, handwriting and the planned Pro upgrade." />
+<meta name="description" content="Answers about TextOrbit's free browser OCR: privacy, accuracy, supported languages, multi-page PDFs, licensing, offline use, handwriting and the $9 Pro upgrade." />
 <link rel="canonical" href="https://2chil.github.io/TextOrbit/faq.html" />
 <meta name="robots" content="index, follow" />
 <meta name="theme-color" content="#06100c" />
@@ -21,11 +41,11 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    { "@type": "Question", "name": "Is TextOrbit really free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. OCR for images and PDFs is free and unlimited, with no sign-up, no watermark and no daily quota. The OCR engine runs on your own device, so there is no server cost per page. An optional Pro upgrade with batch and searchable-PDF features is planned for $9 one-time, but it is not on sale yet." } },
+    { "@type": "Question", "name": "Is TextOrbit really free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. OCR for images and PDFs is free and unlimited, with no sign-up, no watermark and no daily quota. The OCR engine runs on your own device, so there is no server cost per page. An optional Pro upgrade ($9 one-time lifetime license) adds batch OCR, searchable PDF export, JSON export and layout cleanup." } },
     { "@type": "Question", "name": "Are my images or PDFs uploaded to a server?", "acceptedAnswer": { "@type": "Answer", "text": "No. Your file is decoded, rendered and recognized entirely inside your browser tab. TextOrbit has no server that receives documents. The only network requests are the static site files, the one-time download of the open-source OCR engine from jsDelivr and the language pack you choose from jsDelivr. None of them contains your file. Open your browser's Network tab while it runs to see for yourself." } },
     { "@type": "Question", "name": "Which languages can TextOrbit read?", "acceptedAnswer": { "@type": "Answer", "text": "102 Tesseract languages, including English, Korean, Japanese, Chinese (Simplified and Traditional), Spanish, French, German, Italian, Portuguese, Russian, Arabic, Hindi, Vietnamese, Thai, Turkish, Polish, Dutch, Swedish, Ukrainian, Indonesian and more. You can add an optional second language for mixed-language documents such as Korean + English." } },
     { "@type": "Question", "name": "Does it work with scanned PDFs?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Scanned (image-only) PDFs are rendered page by page locally with pdf.js and each page is OCRed on your device. If a PDF page already contains real embedded text, TextOrbit reads that text layer directly instead of running OCR, which is faster and more accurate." } },
-    { "@type": "Question", "name": "Is there a page or file limit?", "acceptedAnswer": { "@type": "Answer", "text": "There is no page limit and no daily usage limit. Each run handles one file, and a PDF can contain any number of pages. Files up to 100 MB are accepted. The practical limit is your device's memory and speed, especially for very long PDFs." } },
+    { "@type": "Question", "name": "Is there a page or file limit?", "acceptedAnswer": { "@type": "Answer", "text": "There is no page limit and no daily usage limit. Each free run handles one file, and a PDF can contain any number of pages; Pro adds batch OCR for up to 30 files in one run. Files up to 100 MB are accepted. The practical limit is your device's memory and speed, especially for very long PDFs." } },
     { "@type": "Question", "name": "How accurate is the OCR?", "acceptedAnswer": { "@type": "Answer", "text": "For clean, high-contrast printed text — screenshots, scanned documents, PDFs and sharp photos — Tesseract's LSTM models are usually very accurate. Accuracy drops with blurry photos, rotated or curved pages, decorative fonts, very small text, low contrast and handwriting. TextOrbit upscales small images, inverts dark-mode screenshots and shows a confidence score so you can spot weak results." } },
     { "@type": "Question", "name": "Does it read handwriting?", "acceptedAnswer": { "@type": "Answer", "text": "Not reliably. Tesseract is an engine for printed text; handwriting recognition is not its strength. Handwritten notes may be partially recognized or not at all." } },
     { "@type": "Question", "name": "Which image formats are supported?", "acceptedAnswer": { "@type": "Answer", "text": "PNG, JPG/JPEG, WebP, GIF (first frame), BMP and AVIF images, plus PDF files. Transparent PNGs are flattened onto a white background before recognition." } },
@@ -33,8 +53,8 @@
     { "@type": "Question", "name": "Why does the first run take longer?", "acceptedAnswer": { "@type": "Answer", "text": "The first time you OCR in a language, your browser downloads the OCR engine and that language pack from jsDelivr — typically a few megabytes. They are cached on your device, so later runs and other files in the same language start almost instantly. A second language adds its own one-time download." } },
     { "@type": "Question", "name": "Does TextOrbit work offline?", "acceptedAnswer": { "@type": "Answer", "text": "After the page and the language pack you need are cached, the OCR itself runs locally and works without a connection. The very first visit needs internet access to load the engine and language pack." } },
     { "@type": "Question", "name": "Which OCR engine and license does TextOrbit use?", "acceptedAnswer": { "@type": "Answer", "text": "TextOrbit runs Tesseract.js 7 (Apache-2.0), a WebAssembly port of the Tesseract OCR engine (Apache-2.0), with Tesseract LSTM language data. PDF pages are rendered with pdf.js (Apache-2.0), bundled locally. No proprietary or non-commercial models are used." } },
-    { "@type": "Question", "name": "What is TextOrbit Pro and how much will it cost?", "acceptedAnswer": { "@type": "Answer", "text": "Pro is a planned one-time $9 lifetime upgrade for batch workflows: process many files or folders at once and download a ZIP of .txt/.md results, export a searchable PDF with an invisible OCR text layer, and use layout cleanup such as removing line breaks or tidying simple tables. It is not on sale yet; the free tool stays free and unlimited." } },
-    { "@type": "Question", "name": "Where is my data stored?", "acceptedAnswer": { "@type": "Answer", "text": "Your file never leaves the tab and is discarded when you process another file or close the page. The browser stores downloaded engine and language files in its local cache (Tesseract.js uses IndexedDB) so they do not need to be downloaded again. TextOrbit sets no tracking cookies and runs no analytics." } },
+    { "@type": "Question", "name": "What is TextOrbit Pro and how much will it cost?", "acceptedAnswer": { "@type": "Answer", "text": "TextOrbit Pro is an optional one-time $9 lifetime license for batch workflows: batch-OCR up to 30 images and PDFs at once and download every result in one ZIP (.txt, Markdown, structured JSON and searchable PDF), export a searchable PDF with an invisible OCR text layer, and use layout cleanup that joins wrapped lines and hyphenated words. It is available on Gumroad at https://2chil.gumroad.com/l/textorbit-pro; the free tool stays free and unlimited." } },
+    { "@type": "Question", "name": "Where is my data stored?", "acceptedAnswer": { "@type": "Answer", "text": "Your file never leaves the tab and is discarded when you process another file or close the page. The browser stores downloaded engine and language files in its local cache (Tesseract.js uses IndexedDB) so they do not need to be downloaded again. TextOrbit stores only your cookie choice (textorbit_consent) and, if you activate Pro, your license key (textorbit_pro_license) in localStorage. Google Analytics runs only if you accept it in the cookie banner; by default Consent Mode v2 denies analytics storage and no cookie is set. See privacy.html#cookies for details." } },
     { "@type": "Question", "name": "How do I report a problem or request a feature?", "acceptedAnswer": { "@type": "Answer", "text": "Open an issue on GitHub at github.com/2chil/TextOrbit/issues. Tell us the language, file type and what the result looked like — that helps us improve accuracy." } }
   ]
 }
@@ -68,7 +88,7 @@
   <section class="page-hero">
     <div class="container-narrow">
       <h1>Frequently asked questions</h1>
-      <p>Everything about privacy, accuracy, languages, PDFs, licensing and the planned Pro upgrade.</p>
+      <p>Everything about privacy, accuracy, languages, PDFs, licensing and the Pro upgrade.</p>
     </div>
   </section>
 
@@ -76,7 +96,7 @@
     <div class="faq-list">
       <details class="faq-item" open>
         <summary>Is TextOrbit really free?</summary>
-        <div class="faq-a"><p>Yes. OCR for images and PDFs is free and unlimited, with no sign-up, no watermark and no daily quota. The OCR engine runs on your own device, so there is no server cost per page. An optional Pro upgrade with batch and searchable-PDF features is planned for $9 one-time, but it is not on sale yet.</p></div>
+        <div class="faq-a"><p>Yes. OCR for images and PDFs is free and unlimited, with no sign-up, no watermark and no daily quota. The OCR engine runs on your own device, so there is no server cost per page. An optional Pro upgrade ($9 one-time lifetime license) adds batch OCR, searchable PDF export, JSON export and layout cleanup.</p></div>
       </details>
       <details class="faq-item">
         <summary>Are my images or PDFs uploaded to a server?</summary>
@@ -92,7 +112,7 @@
       </details>
       <details class="faq-item">
         <summary>Is there a page or file limit?</summary>
-        <div class="faq-a"><p>There is no page limit and no daily usage limit. Each run handles one file, and a PDF can contain any number of pages. Files up to 100 MB are accepted. The practical limit is your device’s memory and speed, especially for very long PDFs.</p></div>
+        <div class="faq-a"><p>There is no page limit and no daily usage limit. Each free run handles one file, and a PDF can contain any number of pages; Pro adds batch OCR for up to 30 files in one run. Files up to 100 MB are accepted. The practical limit is your device’s memory and speed, especially for very long PDFs.</p></div>
       </details>
       <details class="faq-item">
         <summary>How accurate is the OCR?</summary>
@@ -123,12 +143,12 @@
         <div class="faq-a"><p>TextOrbit runs <a href="https://github.com/naptha/tesseract.js" rel="noopener">Tesseract.js 7</a> (Apache-2.0), a WebAssembly port of the Tesseract OCR engine (Apache-2.0), with Tesseract LSTM language data. PDF pages are rendered with <a href="https://mozilla.github.io/pdf.js/" rel="noopener">pdf.js</a> (Apache-2.0), bundled locally. No proprietary or non-commercial models are used. See <a href="THIRD_PARTY_LICENSES.md">third-party licenses</a>.</p></div>
       </details>
       <details class="faq-item">
-        <summary>What is TextOrbit Pro and how much will it cost?</summary>
-        <div class="faq-a"><p>Pro is a planned one-time $9 lifetime upgrade for batch workflows: process many files or folders at once and download a ZIP of .txt/.md results, export a searchable PDF with an invisible OCR text layer, and use layout cleanup such as removing line breaks or tidying simple tables. It is not on sale yet; the free tool stays free and unlimited.</p></div>
+        <summary>What is TextOrbit Pro and how much does it cost?</summary>
+        <div class="faq-a"><p>TextOrbit Pro is an optional one-time $9 lifetime license for batch workflows: batch-OCR up to 30 images and PDFs at once and download every result in one ZIP (.txt, Markdown, structured JSON and searchable PDF), export a searchable PDF with an invisible OCR text layer, and use layout cleanup that joins wrapped lines and hyphenated words. It is available on <a href="https://2chil.gumroad.com/l/textorbit-pro" rel="noopener">Gumroad</a>; the free tool stays free and unlimited.</p></div>
       </details>
       <details class="faq-item">
         <summary>Where is my data stored?</summary>
-        <div class="faq-a"><p>Your file never leaves the tab and is discarded when you process another file or close the page. The browser stores downloaded engine and language files in its local cache (Tesseract.js uses IndexedDB) so they do not need to be downloaded again. TextOrbit sets no tracking cookies and runs no analytics.</p></div>
+        <div class="faq-a"><p>Your file never leaves the tab and is discarded when you process another file or close the page. The browser stores downloaded engine and language files in its local cache (Tesseract.js uses IndexedDB) so they do not need to be downloaded again. TextOrbit stores only your cookie choice (textorbit_consent) and, if you activate Pro, your license key (textorbit_pro_license) in localStorage. Google Analytics runs only if you accept it in the cookie banner; by default Consent Mode v2 denies analytics storage and no cookie is set. See privacy.html#cookies for details.</p></div>
       </details>
       <details class="faq-item">
         <summary>How do I report a problem or request a feature?</summary>
@@ -158,7 +178,17 @@
           <ul>
             <li><a href="index.html#tool">Image &amp; PDF OCR</a></li>
             <li><a href="index.html#how">How it works</a></li>
-            <li><a href="index.html#pro">Pro — coming soon</a></li>
+            <li><a href="index.html#pro">Pro — $9 lifetime</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Free OCR tools</h4>
+          <ul>
+            <li><a href="image-to-text.html">Image to text</a></li>
+            <li><a href="screenshot-to-text.html">Screenshot to text</a></li>
+            <li><a href="scanned-pdf-to-text.html">Scanned PDF to text</a></li>
+            <li><a href="pdf-to-text.html">PDF to text</a></li>
+            <li><a href="korean-ocr-online.html">Korean OCR online</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -187,5 +217,6 @@
 <script>
 (function(){var t=document.getElementById('navToggle'),n=document.getElementById('siteNav');if(t&&n){t.addEventListener('click',function(){var o=n.classList.toggle('open');t.setAttribute('aria-expanded',String(o));});n.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){n.classList.remove('open');t.setAttribute('aria-expanded','false');});});}})();
 </script>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>

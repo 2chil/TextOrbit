@@ -3,6 +3,26 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('textorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-QWVEWHZT72');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QWVEWHZT72"></script>
 <title>About TextOrbit — Free, Private, On-Device OCR in Your Browser</title>
 <meta name="description" content="Why TextOrbit exists: free unlimited OCR for images and scanned PDFs that runs entirely in your browser with Tesseract.js and pdf.js. Technology, licenses, limits and roadmap." />
 <link rel="canonical" href="https://2chil.github.io/TextOrbit/about.html" />
@@ -67,7 +87,7 @@
       <li><strong>Images:</strong> your image is decoded locally. Small images are enlarged up to about 1400 px on the long side so the letters are big enough for Tesseract; transparent PNGs are flattened onto white; a screenshot with a dark background is inverted automatically so the engine sees dark ink on paper.</li>
       <li><strong>PDFs:</strong> pdf.js opens the file in the tab and checks each page for embedded text. Pages with a real text layer are read directly. Scanned pages are rendered to a high-resolution canvas (≈200 DPI) and sent to OCR. Each page is processed one at a time.</li>
       <li><strong>OCR:</strong> Tesseract.js runs Tesseract’s LSTM model in a Web Worker via WebAssembly, entirely on your CPU. The engine and the language pack you choose (a few megabytes) are downloaded once from jsDelivr and cached in your browser.</li>
-      <li><strong>Output:</strong> you get an editable text box per page, a confidence score, one-click copy, and .txt / Markdown downloads.</li>
+      <li><strong>Output:</strong> you get an editable text box per page, a confidence score, one-click copy, and .txt / Markdown downloads. With Pro you can also export a searchable PDF (via pdf-lib), structured JSON, or ZIP a whole batch of files.</li>
     </ol>
 
     <div class="note">
@@ -92,21 +112,20 @@
       <li><strong>First run downloads.</strong> The OCR engine and your first language pack (a few megabytes) are fetched once from jsDelivr and then cached.</li>
       <li><strong>Speed depends on your device.</strong> A desktop usually reads a page in a few seconds; phones and older laptops take longer. Multi-page PDFs are processed page by page.</li>
       <li><strong>File size.</strong> Up to 100 MB per file. Very large images are capped at 4200 px on the long side before OCR.</li>
-      <li><strong>One file per run.</strong> Multi-page PDFs are fine; processing several separate files at once is a planned Pro feature.</li>
+      <li><strong>One file per free run.</strong> Multi-page PDFs are fine; <a href="index.html#pro">TextOrbit Pro</a> adds batch OCR for up to 30 separate files in one run.</li>
     </ul>
 
     <h2>What is available today</h2>
     <ul>
       <li><strong>Free:</strong> OCR for images (PNG, JPG, WebP, GIF, BMP, AVIF) and multi-page scanned PDFs, 102 languages plus a second language, upscaling and dark-mode inversion, editable per-page text, confidence score, copy, .txt and .md download — unlimited, with no account.</li>
-      <li><strong>Planned Pro ($9 one-time):</strong> batch files and folders with ZIP output, searchable PDF export with an invisible OCR text layer, and layout cleanup. <a href="index.html#pro">See the Pro section</a> — it is not on sale yet.</li>
+      <li><strong>Pro ($9 one-time, lifetime license):</strong> batch OCR of up to 30 images and PDFs with one-click ZIP download (.txt, Markdown, JSON and searchable PDF), searchable PDF export with an invisible OCR text layer, structured JSON export with line boxes, and layout cleanup. <a href="index.html#pro">See the Pro section</a> or <a href="https://2chil.gumroad.com/l/textorbit-pro" rel="noopener">buy on Gumroad</a>.</li>
     </ul>
 
     <h2>Next on the roadmap</h2>
     <ul>
-      <li>Batch file and folder processing with a ZIP of .txt/.md results (Pro)</li>
-      <li>Searchable PDF export — original pages plus an invisible OCR text layer (Pro)</li>
-      <li>Layout cleanup and simple table-to-columns conversion</li>
+      <li>Simple table-to-columns conversion (beyond the current layout cleanup)</li>
       <li>Optional page rotation correction for photos of documents</li>
+      <li>More structure-aware Markdown output for headings and lists</li>
     </ul>
 
     <h2>Feedback</h2>
@@ -130,7 +149,17 @@
           <ul>
             <li><a href="index.html#tool">Image &amp; PDF OCR</a></li>
             <li><a href="index.html#how">How it works</a></li>
-            <li><a href="index.html#pro">Pro — coming soon</a></li>
+            <li><a href="index.html#pro">Pro — $9 lifetime</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Free OCR tools</h4>
+          <ul>
+            <li><a href="image-to-text.html">Image to text</a></li>
+            <li><a href="screenshot-to-text.html">Screenshot to text</a></li>
+            <li><a href="scanned-pdf-to-text.html">Scanned PDF to text</a></li>
+            <li><a href="pdf-to-text.html">PDF to text</a></li>
+            <li><a href="korean-ocr-online.html">Korean OCR online</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -159,5 +188,6 @@
 <script>
 (function(){var t=document.getElementById('navToggle'),n=document.getElementById('siteNav');if(t&&n){t.addEventListener('click',function(){var o=n.classList.toggle('open');t.setAttribute('aria-expanded',String(o));});n.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){n.classList.remove('open');t.setAttribute('aria-expanded','false');});});}})();
 </script>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>

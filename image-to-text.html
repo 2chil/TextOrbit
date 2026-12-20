@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('textorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-QWVEWHZT72');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QWVEWHZT72"></script>
+<title>Image to Text — Free Online OCR Converter (No Upload) | TextOrbit</title>
+<meta name="description" content="Convert an image to editable text free in your browser. PNG, JPG, WebP → text in 102 languages, 100% on-device — no upload, no sign-up, no daily limit." />
+<link rel="canonical" href="https://2chil.github.io/TextOrbit/image-to-text.html" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="theme-color" content="#06100c" />
+<meta property="og:site_name" content="TextOrbit" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Image to Text — Free Online OCR Converter (No Upload) | TextOrbit" />
+<meta property="og:description" content="Convert an image to editable text free in your browser. PNG, JPG, WebP → text in 102 languages, 100% on-device — no upload, no sign-up, no daily limit." />
+<meta property="og:url" content="https://2chil.github.io/TextOrbit/image-to-text.html" />
+<meta property="og:image" content="https://2chil.github.io/TextOrbit/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Image to Text — Free Online OCR Converter (No Upload) | TextOrbit" />
+<meta name="twitter:description" content="Convert an image to editable text free in your browser. PNG, JPG, WebP → text in 102 languages, 100% on-device — no upload, no sign-up, no daily limit." />
+<meta name="twitter:image" content="https://2chil.github.io/TextOrbit/assets/og-image.png" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "Image to Text — Free Online OCR Converter (No Upload) | TextOrbit",
+      "url": "https://2chil.github.io/TextOrbit/image-to-text.html",
+      "description": "Convert an image to editable text free in your browser. PNG, JPG, WebP → text in 102 languages, 100% on-device — no upload, no sign-up, no daily limit.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "TextOrbit",
+        "url": "https://2chil.github.io/TextOrbit/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "TextOrbit",
+          "item": "https://2chil.github.io/TextOrbit/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Image to text",
+          "item": "https://2chil.github.io/TextOrbit/image-to-text.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I convert an image to text for free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open TextOrbit, drop your image (or paste it with Ctrl/⌘ + V), choose the language and let the on-device OCR engine read it. Edit the result if needed, then copy it or download it as .txt or Markdown — free, unlimited and without a watermark."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are my images uploaded to a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The image is decoded and recognized entirely inside your browser tab by Tesseract.js running in WebAssembly. There is no upload endpoint. The only network requests are the static site files, the one-time OCR engine and language pack download from jsDelivr, and (only if you accept analytics cookies) Google Analytics page counts."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which image formats can TextOrbit read?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "PNG, JPG/JPEG, WebP, GIF (first frame), BMP and AVIF images up to 100 MB. PDF files are supported as well — including multi-page scanned PDFs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How accurate is image-to-text OCR?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Clean, high-contrast printed text — screenshots, scans, PDFs and sharp photos — is usually read very accurately. Blurry photos, curved pages, decorative fonts, tiny text and handwriting reduce accuracy. TextOrbit upscales small images, inverts dark-mode pictures and shows a confidence score so you know when to double-check."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I convert an image with Korean or Japanese text?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Pick Korean, Japanese, Chinese (Simplified or Traditional) and 98 other languages from the language list. For mixed documents add a second language such as Korean + English. See the Korean OCR guide for details."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use the extracted text commercially?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. TextOrbit uses Tesseract.js, Tesseract language data and pdf.js under the Apache-2.0 license, which permits commercial use. The text you extract is yours — make sure you have the rights to the original document."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "WebApplication",
+      "name": "TextOrbit — Image to Text OCR",
+      "url": "https://2chil.github.io/TextOrbit/image-to-text.html",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Modern browser with WebAssembly (Chrome, Edge, Firefox, Safari)",
+      "offers": [
+        {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        {
+          "@type": "Offer",
+          "name": "TextOrbit Pro — Lifetime License",
+          "price": "9",
+          "priceCurrency": "USD",
+          "url": "https://2chil.gumroad.com/l/textorbit-pro"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="visually-hidden" href="#tool-cta">Skip to the OCR tool</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="TextOrbit home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#06100c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></span>
+      <span>Text<em>Orbit</em></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#why">Why TextOrbit</a>
+      <a href="index.html#pro">Pro</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="index.html#tool" class="nav-cta">Extract text</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero">
+    <div class="container-narrow">
+      <span class="kicker">Free · No upload · On-device OCR</span>
+      <h1>Image to Text — Free OCR Converter That Runs in Your Browser</h1>
+      <p>Turn photos, scans and pictures into editable, searchable text in English, Korean, Japanese and 99 more languages. Nothing is uploaded — the OCR engine runs on your device.</p>
+    </div>
+  </section>
+
+  <article class="prose container-narrow">
+
+    <p>An image is a dead end for copy and paste — until something reads the letters inside it. <strong>Image to text</strong> conversion (OCR, optical character recognition) turns a photo, a scan or a saved picture into editable, searchable text. TextOrbit does that conversion right in your browser with the open-source Tesseract engine compiled to WebAssembly: your picture is never uploaded, there is no sign-up, and there is no daily quota.</p>
+
+    <h2>How to convert an image to text</h2>
+    <ol>
+      <li><strong>Open <a href="index.html#tool">TextOrbit</a></strong> and drop your image on the box, paste it with Ctrl/⌘ + V, or press <em>Choose file</em>. PNG, JPG, WebP, GIF, BMP and AVIF images up to 100 MB are supported. A scan or PDF works too — see <a href="scanned-pdf-to-text.html">scanned PDF to text</a>.</li>
+      <li><strong>Pick the language of the text.</strong> English is selected by default. Choose Korean, Japanese, Chinese, Spanish, French, German and 96 more from the list; add a second language for mixed documents (for example Korean + English).</li>
+      <li><strong>Let your device read it.</strong> The first run downloads the OCR engine and the language pack once (a few megabytes, cached afterwards). Small images are enlarged automatically, transparent areas are flattened onto white, and dark-background pictures are inverted so the engine sees dark ink on paper.</li>
+      <li><strong>Check, edit and export.</strong> Fix anything in the editable text box, then copy it with one click or download it as .txt or Markdown (.md). The confidence badge warns you when the result looks weak.</li>
+    </ol>
+
+    <h2>What the converter handles well</h2>
+    <ul>
+      <li><strong>Scanned documents and printed pages</strong> — invoices, receipts, contracts, letters, certificates and forms with clear, straight text.</li>
+      <li><strong>Photos of signs, labels and packaging</strong> — high-contrast printed text reads well; switch <em>Text layout</em> to <em>Sparse text</em> for short labels and signs.</li>
+      <li><strong>Slides and whiteboards</strong> — clean digital text and neat handwriting-like fonts usually convert; messy cursive does not.</li>
+      <li><strong>Mixed-language pages</strong> — pick a second language to read two scripts in one pass.</li>
+    </ul>
+
+    <h2>Tips for a cleaner conversion</h2>
+    <ul>
+      <li><strong>Sharpen and straighten.</strong> Keep the camera square to the page and avoid shadows and glare; straight, high-contrast text is what the engine reads best.</li>
+      <li><strong>More pixels helps.</strong> Small pictures are upscaled automatically, but a 300 DPI scan beats a compressed phone thumbnail every time.</li>
+      <li><strong>One language at a time.</strong> Loading the wrong language confuses the model — English text with the Korean pack loaded gives poor results.</li>
+      <li><strong>Read the confidence badge.</strong> Below 70% TextOrbit shows a warning: crop the text you need, retake the photo or try a different layout mode.</li>
+    </ul>
+
+    <h2>Free, private, unlimited — with an optional Pro upgrade</h2>
+    <ul>
+      <li><strong>Free forever:</strong> single-image OCR for images and multi-page scanned PDFs, 102 languages, editable text, copy, .txt and Markdown — unlimited, no watermark, no account.</li>
+      <li><strong>TextOrbit Pro ($9 one-time, lifetime license):</strong> <a href="index.html#pro">batch OCR</a> for up to 30 images and PDFs with one-click ZIP download, <a href="index.html#pro">searchable PDF export</a> with an invisible text layer, structured JSON export and layout cleanup.</li>
+    </ul>
+
+    <h2>Why on-device OCR?</h2>
+    <p>Most free image-to-text sites upload your picture to their servers, hold the result behind a sign-up, or stop you after a few files a day. TextOrbit runs the OCR engine inside the browser tab: you can open the Network tab and watch — the image never leaves your device. That makes it practical for private documents such as receipts, medical letters, ID copies and internal memos. See the <a href="privacy.html">privacy policy</a> for exactly which files the page requests.</p>
+
+    <h2>Related tools</h2>
+    <p>Converting a screenshot instead? Use the <a href="screenshot-to-text.html">screenshot to text</a> guide. Working from a scanned document? See <a href="scanned-pdf-to-text.html">scanned PDF to text</a> or the general <a href="pdf-to-text.html">PDF to text</a> converter. Reading Korean? Try <a href="korean-ocr-online.html">Korean OCR online</a>.</p>
+
+    <div class="cta-band" id="tool-cta" style="margin:30px 0 8px">
+      <div>
+        <h2>Try it now — free</h2>
+        <p>Drop an image or scanned PDF and get editable text in seconds. No upload, no sign-up, no daily limit.</p>
+      </div>
+      <a class="btn btn-primary btn-lg" href="index.html#tool">Extract text now</a>
+    </div>
+
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>How do I convert an image to text for free?</summary>
+        <div class="faq-a">Open TextOrbit, drop your image (or paste it with Ctrl/⌘ + V), choose the language and let the on-device OCR engine read it. Edit the result if needed, then copy it or download it as .txt or Markdown — free, unlimited and without a watermark.</div>
+      </details>
+      <details class="faq-item">
+        <summary>Are my images uploaded to a server?</summary>
+        <div class="faq-a">No. The image is decoded and recognized entirely inside your browser tab by Tesseract.js running in WebAssembly. There is no upload endpoint. The only network requests are the static site files, the one-time OCR engine and language pack download from jsDelivr, and (only if you accept analytics cookies) Google Analytics page counts.</div>
+      </details>
+      <details class="faq-item">
+        <summary>Which image formats can TextOrbit read?</summary>
+        <div class="faq-a">PNG, JPG/JPEG, WebP, GIF (first frame), BMP and AVIF images up to 100 MB. PDF files are supported as well — including multi-page scanned PDFs.</div>
+      </details>
+      <details class="faq-item">
+        <summary>How accurate is image-to-text OCR?</summary>
+        <div class="faq-a">Clean, high-contrast printed text — screenshots, scans, PDFs and sharp photos — is usually read very accurately. Blurry photos, curved pages, decorative fonts, tiny text and handwriting reduce accuracy. TextOrbit upscales small images, inverts dark-mode pictures and shows a confidence score so you know when to double-check.</div>
+      </details>
+      <details class="faq-item">
+        <summary>Can I convert an image with Korean or Japanese text?</summary>
+        <div class="faq-a">Yes. Pick Korean, Japanese, Chinese (Simplified or Traditional) and 98 other languages from the language list. For mixed documents add a second language such as Korean + English. See the Korean OCR guide for details.</div>
+      </details>
+      <details class="faq-item">
+        <summary>Can I use the extracted text commercially?</summary>
+        <div class="faq-a">Yes. TextOrbit uses Tesseract.js, Tesseract language data and pdf.js under the Apache-2.0 license, which permits commercial use. The text you extract is yours — make sure you have the rights to the original document.</div>
+      </details>
+    </div>
+  </article>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">More free OCR tools</span>
+        <h2>More ways to turn documents into text</h2>
+      </div>
+      <div class="grid-3">
+        <a class="card guide-card" href="screenshot-to-text.html">
+          <h3>Screenshot to text</h3>
+          <p>Paste or drop a screenshot and copy the text — dark-mode screenshots included.</p>
+        </a>
+        <a class="card guide-card" href="scanned-pdf-to-text.html">
+          <h3>Scanned PDF to text</h3>
+          <p>OCR every page of a scanned or image-only PDF in your browser, with no page limit.</p>
+        </a>
+        <a class="card guide-card" href="pdf-to-text.html">
+          <h3>PDF to text</h3>
+          <p>Extract text from text-layer and scanned PDFs, then download .txt, Markdown or JSON.</p>
+        </a>
+        <a class="card guide-card" href="korean-ocr-online.html">
+          <h3>Korean OCR online</h3>
+          <p>Read Korean (Hangul) and mixed Korean + English documents from images and PDFs.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="TextOrbit home">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#06100c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></span>
+          <span>Text<em>Orbit</em></span>
+        </a>
+        <p>Free, private, in-browser OCR for images and scanned PDFs. Your documents stay on your device.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Tool</h4>
+          <ul>
+            <li><a href="index.html#tool">Image &amp; PDF OCR</a></li>
+            <li><a href="index.html#how">How it works</a></li>
+            <li><a href="index.html#pro">Pro — $9 lifetime</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Free OCR tools</h4>
+          <ul>
+            <li><a href="image-to-text.html">Image to text</a></li>
+            <li><a href="screenshot-to-text.html">Screenshot to text</a></li>
+            <li><a href="scanned-pdf-to-text.html">Scanned PDF to text</a></li>
+            <li><a href="pdf-to-text.html">PDF to text</a></li>
+            <li><a href="korean-ocr-online.html">Korean OCR online</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <ul>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="about.html">About TextOrbit</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Project</h4>
+          <ul>
+            <li><a href="https://github.com/2chil/TextOrbit" rel="noopener">GitHub</a></li>
+            <li><a href="https://github.com/2chil/TextOrbit/issues" rel="noopener">Feedback</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 TextOrbit. Free to use, no account required.</span>
+      <span class="credits">OCR: <a href="https://github.com/naptha/tesseract.js" rel="noopener">Tesseract.js</a> · Apache-2.0 · PDF: <a href="https://mozilla.github.io/pdf.js/" rel="noopener">pdf.js</a> · Apache-2.0</span>
+    </div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){var t=document.getElementById('navToggle'),n=document.getElementById('siteNav');if(t&&n){t.addEventListener('click',function(){var o=n.classList.toggle('open');t.setAttribute('aria-expanded',String(o));});n.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){n.classList.remove('open');t.setAttribute('aria-expanded','false');});});}})();
+</script>
+<script src="assets/consent.js" defer></script>
+</body>
+</html>

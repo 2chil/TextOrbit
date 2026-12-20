@@ -3,14 +3,34 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('textorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-QWVEWHZT72');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QWVEWHZT72"></script>
 <title>Privacy Policy — TextOrbit On-Device OCR</title>
-<meta name="description" content="TextOrbit privacy policy: your images and PDFs are never uploaded. What runs on your device, what network requests happen, what is cached, and your choices." />
+<meta name="description" content="TextOrbit privacy policy: your images and PDFs are never uploaded. What runs on your device, which network requests happen (OCR engine, consent-based Google Analytics, Gumroad license check), what is stored, and your choices." />
 <link rel="canonical" href="https://2chil.github.io/TextOrbit/privacy.html" />
 <meta name="robots" content="index, follow" />
 <meta name="theme-color" content="#06100c" />
 <meta property="og:site_name" content="TextOrbit" />
 <meta property="og:title" content="Privacy Policy — TextOrbit" />
-<meta property="og:description" content="Your files never leave your browser. No account, no analytics, no tracking cookies." />
+<meta property="og:description" content="Your files never leave your browser. Optional, consent-based analytics; no ad tracking; your license key stays in your browser." />
 <meta property="og:url" content="https://2chil.github.io/TextOrbit/privacy.html" />
 <meta property="og:type" content="website" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -44,50 +64,68 @@
   <section class="page-hero">
     <div class="container-narrow">
       <h1>Privacy Policy</h1>
-      <p class="updated">Last updated: December 20, 2026</p>
+      <p class="updated">Last updated: December 21, 2026</p>
     </div>
   </section>
 
   <article class="prose container-narrow">
     <div class="note">
-      <strong>The short version:</strong> your images and PDFs are processed on your own device and are never uploaded to us or anyone else. TextOrbit has no account system, no analytics and no advertising or tracking cookies.
+      <strong>The short version:</strong> your images, PDFs and extracted text are processed on your own device and are never uploaded to TextOrbit or anyone else. TextOrbit has no accounts. Anonymous Google Analytics page counts run only if you accept analytics cookies in the cookie banner (analytics storage is denied by default via Google Consent Mode v2; if you decline, only cookieless aggregated pings are sent and no cookie is set). If you buy or activate TextOrbit Pro, your license key is verified with Gumroad and kept in your browser’s local storage on your device.
     </div>
 
     <h2>1. Your files stay on your device</h2>
-    <p>When you choose, drop or paste an image or PDF in TextOrbit, the file is read by your browser and processed entirely in the page’s memory on your device. The OCR engine (<a href="https://github.com/naptha/tesseract.js" rel="noopener">Tesseract.js</a>) and PDF renderer (<a href="https://mozilla.github.io/pdf.js/" rel="noopener">pdf.js</a>) run inside the browser tab. No copy of your file, page image or extracted text is sent to a TextOrbit server — TextOrbit has no server that accepts documents.</p>
-    <p>Extracted text lives only in the page while it is open. It is replaced when you start a new file and disappears when you close or reload the tab. Downloading .txt or .md creates the file locally on your device.</p>
+    <p>When you choose, drop or paste an image or PDF in TextOrbit, the file is read by your browser and processed entirely in the page’s memory on your device. The OCR engine (<a href="https://github.com/naptha/tesseract.js" rel="noopener">Tesseract.js</a>) and PDF renderer (<a href="https://mozilla.github.io/pdf.js/" rel="noopener">pdf.js</a>) run inside the browser tab — including in batch mode and when you export a searchable PDF, which is assembled locally. No copy of your file, page image, extracted text or exported PDF is sent to a TextOrbit server — TextOrbit has no server that accepts documents.</p>
+    <p>Extracted text lives only in the page while it is open. It is replaced when you start a new file and disappears when you close or reload the tab. Downloading .txt, .md, .json or a searchable PDF creates the file locally on your device.</p>
 
-    <h2>2. Network requests the tool makes</h2>
+    <h2>2. Network requests the page makes</h2>
     <p>So that the OCR engine can work, your browser downloads a few static files:</p>
     <ul>
       <li><strong>Site files</strong> — this website’s HTML, CSS, JavaScript, images and the locally bundled pdf.js files are served from GitHub Pages (<code>2chil.github.io</code>).</li>
-      <li><strong>OCR engine</strong> — the Tesseract.js script, its worker, the WebAssembly core and the language pack(s) you select are downloaded once from the jsDelivr CDN (<code>cdn.jsdelivr.net</code>), which hosts the open-source packages <code>tesseract.js</code>, <code>tesseract.js-core</code> and <code>@tesseract.js-data</code>.</li>
+      <li><strong>OCR engine &amp; language packs</strong> — the Tesseract.js script, its worker, the WebAssembly core and the language pack(s) you select are downloaded once from the jsDelivr CDN (<code>cdn.jsdelivr.net</code>), which hosts the open-source packages <code>tesseract.js</code>, <code>tesseract.js-core</code> and <code>@tesseract.js-data</code>.</li>
+      <li><strong>Searchable PDF export</strong> — only when you use that Pro feature (or include searchable PDFs in a batch ZIP), the page loads the open-source <code>pdf-lib</code> and <code>@pdf-lib/fontkit</code> libraries from jsDelivr, plus an open-source Unicode font (NanumGothic or Noto Sans, SIL OFL) when your text contains non-Latin characters. The recognized text is processed in the tab and written straight into the downloaded PDF.</li>
+      <li><strong>Google Analytics 4</strong> — the page loads Google’s tag (<code>googletagmanager.com/gtag/js</code>, measurement ID <code>G-QWVEWHZT72</code>) and, if you accept analytics, sends page-view and usage events (for example “OCR started”, “OCR complete”, “download”, “Pro clicked”) to Google Analytics (<code>google-analytics.com</code>). Events never include your file, a filename, the extracted text or any document content. With analytics storage denied (the default), Google Consent Mode sends only cookieless, aggregated pings; cookies are used only after you press <em>Accept</em>. See <a href="https://policies.google.com/privacy" rel="noopener">Google’s Privacy Policy</a>.</li>
+      <li><strong>Gumroad license verification</strong> — only when you activate a TextOrbit Pro license key, your browser sends the key and TextOrbit’s product ID to <code>api.gumroad.com/v2/licenses/verify</code> to confirm the purchase. A silent re-check may run if your saved license has not been checked for several days. No file, filename or text is involved. Gumroad’s <a href="https://gumroad.com/privacy" rel="noopener">Privacy Policy</a> applies.</li>
+      <li><strong>Gumroad checkout</strong> — if you click a “Buy Pro” link, <code>gumroad.com</code> (and its payment processors) handles the purchase under Gumroad’s own policies. TextOrbit does not see your card details.</li>
     </ul>
-    <p>These are ordinary file downloads. Your image, PDF and extracted text are not included in them, and no request uploads your document. You can confirm this in your browser’s Developer Tools → Network tab while the tool runs: you will see only these static files and the engine/language downloads.</p>
+    <p>These are ordinary file downloads and the requests listed above. Your image, PDF and extracted text are not included in them, and no request uploads your document. You can confirm this in your browser’s Developer Tools → Network tab while the tool runs.</p>
 
-    <h2>3. What is stored in your browser</h2>
+    <h2>3. What is stored on your device</h2>
     <ul>
-      <li><strong>Engine and language cache</strong> — to avoid downloading the engine and language data again, Tesseract.js stores the downloaded language files in your browser’s local database (IndexedDB) and your browser caches the scripts and WebAssembly files. This cache contains only open-source engine and language files — never your documents or extracted text.</li>
-      <li><strong>No cookies</strong> — TextOrbit does not set cookies.</li>
-      <li><strong>No analytics</strong> — TextOrbit does not load Google Analytics or any other usage tracker, and does not create a profile of you.</li>
+      <li><strong>Engine and language cache</strong> — to avoid downloading the engine and language data again, Tesseract.js stores the downloaded language files in your browser’s local database (IndexedDB) and your browser caches the scripts, WebAssembly and (if used) PDF-export files. This cache contains only open-source engine, language and font files — never your documents or extracted text.</li>
+      <li><strong>localStorage</strong> — two small keys may be stored on your device: <code>textorbit_consent</code> (your cookie choice: <code>granted</code> or <code>denied</code>) and, only if you activate Pro, <code>textorbit_pro_license</code> (your license key, product ID and activation date). Pro can be removed at any time with the <em>Deactivate this browser</em> button in the Pro dialog or by clearing site data.</li>
+      <li><strong>Cookies</strong> — Google Analytics may set first-party cookies (<code>_ga</code>, <code>_ga_…</code>) to distinguish visits, only after you press <em>Accept</em>. If you decline, no analytics cookie is set. TextOrbit sets no cookies of its own and does not use fingerprinting.</li>
       <li><strong>No advertising</strong> — TextOrbit does not load ad networks or share data with advertisers.</li>
     </ul>
-    <p>You can clear the engine and language cache at any time by clearing site data for <code>2chil.github.io</code> in your browser settings. The next visit will simply download the files again.</p>
 
-    <h2>4. Hosting and third-party services</h2>
-    <p>The site is hosted by GitHub Pages, and the engine and language packs are delivered by jsDelivr. Like almost any website or CDN, these providers necessarily receive standard request information — such as your IP address, browser type, the page or file requested and the time of the request — in order to deliver the files and protect their service. We do not combine or use that information to identify you. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub Privacy Statement</a> and the <a href="https://www.jsdelivr.com/terms/privacy-policy-2024" rel="noopener">jsDelivr Privacy Policy</a> for their practices.</p>
+    <h2 id="cookies">4. Cookies, analytics and consent</h2>
+    <p id="cookies-note">TextOrbit uses Google Consent Mode v2. Before any Google tag runs, the page sets advertising and analytics storage to <code>denied</code>. A cookie banner at the bottom of the page lets you choose:</p>
+    <ul>
+      <li><strong>Accept</strong> — analytics storage is updated to <code>granted</code> and Google Analytics 4 counts visits and basic usage events (page views, OCR started/completed, downloads, Pro clicks) for the measurement ID <code>G-QWVEWHZT72</code>.</li>
+      <li><strong>Decline</strong> — analytics storage stays <code>denied</code>; Google receives only cookieless aggregated pings and no analytics cookie is stored.</li>
+    </ul>
+    <p>Your choice is saved in <code>localStorage</code> under <code>textorbit_consent</code>. You can change it at any time with the <strong>Cookie settings</strong> button in the footer. Advertising signals (<code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code>) remain denied and TextOrbit shows no ads. Analytics events never include document data, filenames, extracted text or the contents of your files, and blocking analytics does not change how the OCR tool works.</p>
 
     <h2>5. Children</h2>
     <p>TextOrbit does not require an account and collects no personal information, so it is not directed at collecting data from anyone, including children.</p>
 
     <h2>6. Your choices and rights</h2>
-    <p>Because TextOrbit does not collect or store personal data on a server, there is no account or profile for us to export or delete. You control the engine and language cache through your browser’s site-data settings. If you contact us through GitHub Issues, the information you post there is handled under GitHub’s terms.</p>
+    <p>TextOrbit does not collect or store personal data on a server of its own; your documents and license key stay in your browser. For analytics data, you can decline or withdraw consent at any time via <strong>Cookie settings</strong>. You control the engine cache through your browser’s site-data settings. If you contact us through GitHub Issues, the information you post there is handled under GitHub’s terms. Requests to hosting and service providers (GitHub, jsDelivr, Google, Gumroad) are governed by their own policies linked above.</p>
 
     <h2>7. Changes to this policy</h2>
-    <p>If a future version adds features that change how data is handled — for example optional analytics or a paid Pro license verified with a payment provider — this policy will be updated here before those features are enabled, with a new “Last updated” date. Any optional analytics or non-essential cookies would be disabled by default and require your consent.</p>
+    <p>If a future version adds features that change how data is handled, this policy will be updated here before those features are enabled, with a new “Last updated” date. Any optional analytics or non-essential cookies stay disabled by default and require your consent.</p>
 
     <h2>8. Contact</h2>
     <p>Questions about privacy can be posted at <a href="https://github.com/2chil/TextOrbit/issues" rel="noopener">github.com/2chil/TextOrbit/issues</a>.</p>
+
+    <h2>9. Third-party components and services</h2>
+    <ul>
+      <li><strong>Tesseract.js, Tesseract OCR and language data</strong> — open source, Apache-2.0 (language data: Apache-2.0), delivered by jsDelivr.</li>
+      <li><strong>pdf.js</strong> — open source, Apache-2.0, bundled with the site.</li>
+      <li><strong>pdf-lib and @pdf-lib/fontkit</strong> — open source, MIT, loaded from jsDelivr only for searchable PDF export.</li>
+      <li><strong>NanumGothic / Noto Sans fonts</strong> — SIL Open Font License 1.1, loaded from jsDelivr only for the invisible text layer of searchable PDFs in languages that need a Unicode font.</li>
+      <li><strong>Google Analytics 4</strong> — Google LLC, used only with your consent as described in section 4.</li>
+      <li><strong>Gumroad</strong> — checkout and license verification for the optional TextOrbit Pro lifetime license.</li>
+    </ul>
   </article>
 </main>
 
@@ -107,7 +145,17 @@
           <ul>
             <li><a href="index.html#tool">Image &amp; PDF OCR</a></li>
             <li><a href="index.html#how">How it works</a></li>
-            <li><a href="index.html#pro">Pro — coming soon</a></li>
+            <li><a href="index.html#pro">Pro — $9 lifetime</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Free OCR tools</h4>
+          <ul>
+            <li><a href="image-to-text.html">Image to text</a></li>
+            <li><a href="screenshot-to-text.html">Screenshot to text</a></li>
+            <li><a href="scanned-pdf-to-text.html">Scanned PDF to text</a></li>
+            <li><a href="pdf-to-text.html">PDF to text</a></li>
+            <li><a href="korean-ocr-online.html">Korean OCR online</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -136,5 +184,6 @@
 <script>
 (function(){var t=document.getElementById('navToggle'),n=document.getElementById('siteNav');if(t&&n){t.addEventListener('click',function(){var o=n.classList.toggle('open');t.setAttribute('aria-expanded',String(o));});n.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){n.classList.remove('open');t.setAttribute('aria-expanded','false');});});}})();
 </script>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>

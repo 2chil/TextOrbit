@@ -3,6 +3,26 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('textorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-QWVEWHZT72');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QWVEWHZT72"></script>
 <title>TextOrbit — Free Image to Text OCR, 100% in Your Browser (No Upload)</title>
 <meta name="description" content="Extract editable text from images, screenshots and multi-page scanned PDFs in your browser. 102 languages including English, Korean, Japanese and Chinese. No upload, no sign-up, no limits. Free & unlimited, commercial use OK." />
 <link rel="canonical" href="https://2chil.github.io/TextOrbit/" />
@@ -39,9 +59,10 @@
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Any (web browser)",
       "browserRequirements": "Modern browser with WebAssembly (Chrome, Edge, Firefox, Safari)",
+      "softwareVersion": "1.1.0",
       "offers": [
         { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free" },
-        { "@type": "Offer", "name": "TextOrbit Pro — Lifetime License (planned)", "price": "9", "priceCurrency": "USD" }
+        { "@type": "Offer", "name": "TextOrbit Pro — Lifetime License", "price": "9", "priceCurrency": "USD", "url": "https://2chil.gumroad.com/l/textorbit-pro" }
       ],
       "featureList": [
         "100% in-browser OCR with Tesseract.js — no file upload",
@@ -50,6 +71,8 @@
         "102 languages including English, Korean, Japanese, Chinese (Simplified & Traditional)",
         "Optional second language for mixed-language documents",
         "One-click copy, .txt and .md download",
+        "Pro: batch OCR for up to 30 files with one-click ZIP download",
+        "Pro: searchable PDF export with an invisible OCR text layer, JSON export and layout cleanup",
         "Unlimited free use, no sign-up, no watermark"
       ]
     },
@@ -89,7 +112,7 @@
         {
           "@type": "Question",
           "name": "What is TextOrbit Pro?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Pro is a planned one-time $9 lifetime upgrade for batch workflows: process many files or folders at once with a ZIP of .txt/.md results, export a searchable PDF with an invisible OCR text layer, and use layout cleanup. It is not on sale yet — the free tool stays free and unlimited." }
+          "acceptedAnswer": { "@type": "Answer", "text": "TextOrbit Pro is an optional one-time $9 lifetime license for batch workflows: batch-OCR up to 30 images and PDFs at once and download every result in one ZIP (.txt, Markdown, structured JSON and searchable PDF), export a searchable PDF with an invisible OCR text layer, and apply layout cleanup that joins wrapped lines and hyphenated words. The free tool stays free and unlimited." }
         }
       ]
     }
@@ -142,6 +165,10 @@
     <div class="container">
       <div class="tool-card">
         <div class="tool-body">
+          <div class="mode-tabs" role="tablist" aria-label="Tool mode">
+            <button type="button" class="mode-tab active" id="tabSingle" role="tab" aria-controls="paneSingle" aria-selected="true">Single file <span class="pill pill-free">Free</span></button>
+            <button type="button" class="mode-tab" id="tabBatch" role="tab" aria-controls="paneBatch" aria-selected="false">Batch OCR <span class="pill pill-pro" id="batchProPill">Pro</span></button>
+          </div>
           <div class="tool-settings" aria-label="OCR language settings">
             <label class="field">
               <span>Document language</span>
@@ -163,8 +190,15 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
               102 languages
             </span>
+            <label class="pro-toggle" title="Pro: join wrapped lines and hyphenated words before export">
+              <input type="checkbox" id="layoutCleanup" />
+              <span>Layout cleanup</span>
+              <span class="pill pill-pro" id="cleanupProPill">Pro</span>
+            </label>
             <p class="settings-note">Choose the language of the text in your file. For mixed documents (for example Korean + English) add a second language. “Document / single block” reads screenshots, receipts and scanned pages cleanly; switch to “Auto” for posters or scattered text. Each language pack downloads once, then stays cached on your device.</p>
           </div>
+
+          <div class="mode-pane active" id="paneSingle">
 
           <!-- ===== IDLE ===== -->
           <div class="panel active" id="panelIdle">
@@ -247,6 +281,8 @@
               </button>
               <button type="button" class="btn btn-ghost" id="btnTxt">Download .txt</button>
               <button type="button" class="btn btn-ghost" id="btnMd">Download .md</button>
+              <button type="button" class="btn btn-ghost" id="btnPdf">Searchable PDF <span class="pill pill-pro" id="pdfProPill">Pro</span></button>
+              <button type="button" class="btn btn-ghost" id="btnJson">Download .json <span class="pill pill-pro" id="jsonProPill">Pro</span></button>
               <span class="spacer"></span>
               <button type="button" class="btn btn-ghost" id="btnNew">New file</button>
             </div>
@@ -264,13 +300,71 @@
             </div>
           </div>
 
+          </div><!-- /paneSingle -->
+
+          <!-- ===== BATCH (PRO) ===== -->
+          <div class="mode-pane" id="paneBatch">
+            <div class="batch-locked" id="batchLocked">
+              <span class="lock-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              </span>
+              <h3>Batch OCR, searchable PDFs &amp; structured export</h3>
+              <p>OCR up to 30 images and PDFs in one queue on your device, then download every result in a single ZIP — .txt, Markdown, structured JSON and a searchable PDF for each file.</p>
+              <ul class="lock-list">
+                <li>Batch OCR — up to 30 images &amp; PDFs per run, page by page</li>
+                <li>One-click ZIP download: .txt, .md, .json and searchable PDF per file</li>
+                <li>Searchable PDF export with an invisible OCR text layer (single &amp; batch)</li>
+                <li>Layout cleanup that joins wrapped lines and hyphenated words</li>
+                <li>$9 one-time · lifetime license · works on every device you use</li>
+              </ul>
+              <div class="dz-actions">
+                <a class="btn btn-primary btn-lg" id="batchBuy" href="https://2chil.gumroad.com/l/textorbit-pro" target="_blank" rel="noopener" data-pro-buy="batch">Buy Pro — $9</a>
+                <button type="button" class="btn btn-ghost btn-lg" id="batchActivate" data-open-pro>Already bought? Activate license</button>
+              </div>
+              <p class="lock-more">The single-file OCR tool stays free and unlimited — <a href="#tool" data-switch-single>go back to single file</a>.</p>
+            </div>
+
+            <div class="batch-app" id="batchApp" hidden>
+              <div class="batch-top">
+                <div class="batch-drop" id="batchDrop" role="button" tabindex="0" aria-label="Choose images or PDFs for batch OCR">
+                  <div class="dz-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>
+                  </div>
+                  <div class="dz-title">Drop images &amp; PDFs here</div>
+                  <div class="dz-sub">Every file is OCRed on your device — nothing is uploaded. Up to 30 files per batch, 100 MB each.</div>
+                  <div class="dz-actions">
+                    <button type="button" class="btn btn-primary" id="btnBatchChoose">Choose files</button>
+                  </div>
+                  <input type="file" id="batchInput" class="visually-hidden" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,application/pdf,.pdf" />
+                </div>
+                <div class="batch-settings">
+                  <label class="check-row"><input type="checkbox" id="batchIncludePdf" checked /> <span>Include searchable PDFs in the ZIP</span></label>
+                  <p class="batch-note">Each file in the ZIP gets <code>.txt</code>, <code>.md</code>, <code>.json</code> and — when checked — <code>-searchable.pdf</code>. Pages that already have a text layer are kept as they are.</p>
+                  <div class="batch-actions">
+                    <button type="button" class="btn btn-ghost" id="btnBatchClear" disabled>Clear list</button>
+                    <button type="button" class="btn btn-primary" id="btnBatchStart" disabled>Start OCR</button>
+                    <button type="button" class="btn btn-ghost" id="btnBatchZip" disabled>Download ZIP</button>
+                  </div>
+                </div>
+              </div>
+              <div class="batch-progress" id="batchProgress" hidden>
+                <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="batchFillBar" style="width:0%"></div></div>
+                <div class="batch-progress-row">
+                  <span id="batchProgressText"></span>
+                  <button type="button" class="btn btn-ghost" id="btnBatchCancel">Cancel</button>
+                </div>
+              </div>
+              <ul class="batch-list" id="batchList" aria-live="polite"></ul>
+            </div>
+          </div>
+
           <div class="engine-line">
             <span class="engine-state"><span class="dot" id="engineDot"></span><span id="engineText">OCR engine idle — loads on your first file (the language pack is cached after)</span></span>
             <span>100% on-device · Tesseract.js (WASM)</span>
           </div>
         </div>
       </div>
-      <p class="tool-foot-note">Free &amp; unlimited · Images (PNG, JPG, WebP) and multi-page PDFs · Your files never leave this tab · Optional <a href="#pro">Pro (coming soon)</a></p>
+      <p class="tool-foot-note">Free &amp; unlimited · Images (PNG, JPG, WebP) and multi-page PDFs · Your files never leave this tab · Optional <a href="#pro">Pro ($9 lifetime)</a> for batch OCR, searchable PDF &amp; JSON</p>
     </div>
   </section>
 
@@ -394,7 +488,7 @@
         </details>
         <details class="faq-item">
           <summary>What is TextOrbit Pro?</summary>
-          <div class="faq-a"><p>Pro is a planned one-time $9 lifetime upgrade for batch workflows: process many files or folders at once with a ZIP of .txt/.md results, export a searchable PDF with an invisible OCR text layer, and use layout cleanup. It is not on sale yet — the free tool stays free and unlimited.</p></div>
+          <div class="faq-a"><p>TextOrbit Pro is an optional one-time $9 lifetime license for batch workflows: batch-OCR up to 30 images and PDFs at once and download every result in one ZIP (.txt, Markdown, structured JSON and searchable PDF), export a searchable PDF with an invisible OCR text layer, and apply layout cleanup that joins wrapped lines and hyphenated words. The free tool stays free and unlimited.</p></div>
         </details>
       </div>
       <p style="text-align:center;margin-top:22px"><a href="faq.html">Read all questions →</a></p>
@@ -404,30 +498,73 @@
   <section class="section" id="pro">
     <div class="container">
       <div class="section-head">
-        <span class="kicker">Pro · $9 one-time · Coming soon</span>
+        <span class="kicker">Pro · $9 one-time · Lifetime license</span>
         <h2>Built for bigger batches</h2>
-        <p>The free tool stays free and unlimited. Pro is planned as an optional one-time upgrade for people who process lots of documents:</p>
+        <p>The free tool stays free and unlimited. Pro is an optional one-time upgrade for people who process lots of documents:</p>
       </div>
       <div class="pro-grid">
         <div class="pro-card">
-          <span class="soon soon-planned">Planned</span>
-          <h3>Batch files &amp; folders</h3>
-          <p>Drop dozens of images or PDFs at once, OCR them all on your device, and download every result in one ZIP as .txt or Markdown.</p>
+          <span class="soon soon-live">Included</span>
+          <h3>Batch OCR + ZIP</h3>
+          <p>Add up to 30 images and PDFs at once, OCR them all on your device in one queue, and download every result in a single ZIP — .txt, Markdown, JSON and searchable PDF.</p>
         </div>
         <div class="pro-card">
-          <span class="soon soon-planned">Planned</span>
+          <span class="soon soon-live">Included</span>
           <h3>Searchable PDF export</h3>
-          <p>Put the recognized text back onto your scanned pages as an invisible text layer, so the PDF becomes selectable and searchable.</p>
+          <p>Put the recognized text back onto scanned pages and images as an invisible text layer, so the PDF becomes selectable and searchable with Ctrl+F.</p>
         </div>
         <div class="pro-card">
-          <span class="soon soon-planned">Planned</span>
-          <h3>Layout cleanup &amp; tables</h3>
-          <p>Tidy line breaks, merge hyphenated words, and turn simple tables into clean columns you can paste into a spreadsheet.</p>
+          <span class="soon soon-live">Included</span>
+          <h3>Structured JSON &amp; layout cleanup</h3>
+          <p>Export per-page text, confidence and line boxes as JSON, and tidy wrapped lines and hyphenated words automatically before export.</p>
         </div>
       </div>
-      <div class="pro-soon-band">
-        <p><strong>Pro is not on sale yet.</strong> There is no payment page and nothing to buy today. If you want a say in which Pro features ship first, tell us on GitHub Issues.</p>
-        <a class="btn btn-ghost" href="https://github.com/2chil/TextOrbit/issues" rel="noopener" target="_blank">Suggest a feature</a>
+
+      <div class="pro-buy" id="proBuy">
+        <div class="pro-price">
+          <div class="pro-price-num">$9 <small>one-time</small></div>
+          <div class="pro-price-sub">Lifetime license · one key for every browser and device you use · future Pro updates included</div>
+        </div>
+        <div class="pro-buy-actions">
+          <a class="btn btn-primary btn-lg" id="proBuyBtn" href="https://2chil.gumroad.com/l/textorbit-pro" target="_blank" rel="noopener" data-pro-buy="section">Buy TextOrbit Pro — $9</a>
+          <button type="button" class="btn btn-ghost btn-lg" id="proActivateBtn" data-open-pro>Already bought? Activate license</button>
+        </div>
+        <div class="pro-state" id="proState">
+          <span class="pro-state-dot" aria-hidden="true"></span><span id="proStateText">Pro is not active on this browser yet.</span>
+        </div>
+      </div>
+      <p class="pro-fineprint">Checkout is handled securely by Gumroad (card, PayPal and local methods; VAT may apply). License keys are verified with Gumroad’s license API — your documents are never sent anywhere. Free single-file OCR stays free forever.</p>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="guides" style="padding-top:48px;padding-bottom:48px">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">Free guides &amp; tools</span>
+        <h2>Image, screenshot, PDF and Korean OCR</h2>
+        <p>Task-specific pages with tips — every one uses the same free on-device OCR tool.</p>
+      </div>
+      <div class="grid-3">
+        <a class="card guide-card" href="image-to-text.html">
+          <h3>Image to text</h3>
+          <p>Convert PNG, JPG and WebP photos or pictures into editable text with on-device OCR.</p>
+        </a>
+        <a class="card guide-card" href="screenshot-to-text.html">
+          <h3>Screenshot to text</h3>
+          <p>Paste or drop a screenshot and copy the text — dark-mode screenshots included.</p>
+        </a>
+        <a class="card guide-card" href="scanned-pdf-to-text.html">
+          <h3>Scanned PDF to text</h3>
+          <p>OCR every page of a scanned or image-only PDF in your browser, with no page limit.</p>
+        </a>
+        <a class="card guide-card" href="pdf-to-text.html">
+          <h3>PDF to text</h3>
+          <p>Extract text from text-layer and scanned PDFs, then download .txt, Markdown or JSON.</p>
+        </a>
+        <a class="card guide-card" href="korean-ocr-online.html">
+          <h3>Korean OCR online</h3>
+          <p>Read Korean (Hangul) and mixed Korean + English documents from images and PDFs.</p>
+        </a>
       </div>
     </div>
   </section>
@@ -463,7 +600,17 @@
           <ul>
             <li><a href="index.html#tool">Image &amp; PDF OCR</a></li>
             <li><a href="index.html#how">How it works</a></li>
-            <li><a href="index.html#pro">Pro — coming soon</a></li>
+            <li><a href="index.html#pro">Pro — $9 lifetime</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Free OCR tools</h4>
+          <ul>
+            <li><a href="image-to-text.html">Image to text</a></li>
+            <li><a href="screenshot-to-text.html">Screenshot to text</a></li>
+            <li><a href="scanned-pdf-to-text.html">Scanned PDF to text</a></li>
+            <li><a href="pdf-to-text.html">PDF to text</a></li>
+            <li><a href="korean-ocr-online.html">Korean OCR online</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -492,6 +639,41 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- ===== PRO ACTIVATION MODAL ===== -->
+<div class="modal-backdrop" id="proModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <button type="button" class="modal-close" id="btnProClose" aria-label="Close">×</button>
+    <span class="pill pill-pro">Pro</span>
+    <h2 id="proModalTitle">Unlock TextOrbit Pro — $9 lifetime</h2>
+    <p class="modal-lead">One-time payment. One license key works on every browser and device you use.</p>
+    <ul class="modal-features">
+      <li>Batch OCR — up to 30 images &amp; PDFs per run + one-click ZIP download</li>
+      <li>Searchable PDF export — original pages with an invisible OCR text layer</li>
+      <li>Structured JSON export and layout cleanup for wrapped lines</li>
+      <li>The free single-file OCR tool stays free forever</li>
+    </ul>
+    <div class="modal-buy-row">
+      <a class="btn btn-primary btn-lg" id="modalBuyBtn" href="https://2chil.gumroad.com/l/textorbit-pro" target="_blank" rel="noopener" data-pro-buy="modal">Buy on Gumroad — $9</a>
+      <span class="modal-buy-note">Opens Gumroad checkout in a new tab. Your key appears on the receipt and by email.</span>
+    </div>
+    <div class="modal-divider"><span>Already bought? Activate your license</span></div>
+    <div class="modal-activate" id="modalActivate">
+      <label class="field">
+        <span>License key</span>
+        <input type="text" id="licenseKeyInput" placeholder="Paste your Gumroad license key" autocomplete="off" spellcheck="false" />
+      </label>
+      <button type="button" class="btn btn-primary" id="btnActivate">Activate license</button>
+    </div>
+    <p class="license-status" id="licenseStatus" role="status" aria-live="polite"></p>
+    <div class="modal-active" id="modalActive" hidden>
+      <p><strong>Pro is active on this browser.</strong></p>
+      <p class="modal-active-key" id="modalActiveKey"></p>
+      <button type="button" class="btn btn-ghost" id="btnDeactivate">Deactivate this browser</button>
+    </div>
+  </div>
+</div>
+
 <script type="module" src="assets/app.js"></script>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 **Live site:** https://2chil.github.io/TextOrbit/
 
-TextOrbit extracts editable text from images, screenshots and multi-page scanned PDFs entirely inside your browser. No uploads, no sign-up, no watermark, no daily limit — just text you can copy or download as `.txt` / `.md`. Optional **TextOrbit Pro** (batch files, searchable PDF export, layout cleanup) is planned as a one-time $9 upgrade and is not on sale yet.
+TextOrbit extracts editable text from images, screenshots and multi-page scanned PDFs entirely inside your browser. No uploads, no sign-up, no watermark, no daily limit — just text you can copy or download as `.txt` / `.md`. Optional **TextOrbit Pro** ($9 one-time lifetime license, [Gumroad](https://2chil.gumroad.com/l/textorbit-pro)) adds batch OCR + ZIP download, searchable PDF export, structured JSON export and layout cleanup.
 
 ![TextOrbit social preview](assets/og-image.png)
 
@@ -13,8 +13,14 @@ TextOrbit extracts editable text from images, screenshots and multi-page scanned
 - **Pre-processing:** small images are upscaled (to ~1400 px long side, max 2.5×; capped at 4200 px), transparent PNGs are flattened onto white, and dark-background screenshots are detected and inverted automatically.
 - **PDF:** `pdf.js` opens the file locally; pages that already have an embedded text layer are read directly, scanned pages are rendered at ≈200 DPI and OCRed one by one, with no page limit.
 - **Output:** editable text box per page, confidence badge per page (warns below 70%), word/character/time statistics, one-click copy, `.txt` and Markdown (`.md`) download.
+- **Pro ($9, [Gumroad](https://2chil.gumroad.com/l/textorbit-pro), license key verified via `api.gumroad.com/v2/licenses/verify`):**
+  - **Batch OCR + ZIP** — add up to 30 images/PDFs, OCR them on device in one queue, download `.txt`, `.md`, `.json` and `-searchable.pdf` for every file plus `manifest.json` / `index.md` in `textorbit-batch.zip` (local ZIP writer, Store/Deflate).
+  - **Searchable PDF export** — original PDF pages (or the OCR'd image) plus an invisible OCR text layer drawn with `pdf-lib` + `@pdf-lib/fontkit`; Helvetica for Latin text, NanumGothic for Korean and Noto Sans for other scripts (subset-embedded, loaded from jsDelivr only when needed). Verified by reading the output back with pdf.js.
+  - **Structured JSON export** — per-page text, confidence, word/character counts and line bounding boxes.
+  - **Layout cleanup** — joins hyphenated line breaks and soft-wrapped lines before export.
 - **First run:** downloads the OCR engine + the language pack(s) you choose (typically 2–10 MB) from jsDelivr with a visible progress bar; they are cached in the browser (IndexedDB) for later visits.
-- **Privacy:** no analytics, no cookies, no ads, no accounts. The only network requests are static site files plus the one-time engine/language downloads.
+- **Analytics & consent:** Google Analytics 4 (`G-QWVEWHZT72`) with **Consent Mode v2** — default denied, bottom cookie banner (`assets/consent.js`, `localStorage.textorbit_consent`), footer *Cookie settings*, `privacy.html#cookies`. Events never include file content or filenames.
+- **Privacy:** no accounts, no ads. Files stay in the tab; the only network requests are static site files, the one-time engine/language downloads, optional consent-based GA4 events, Gumroad license verification (Pro activation) and the PDF-export libraries/fonts (Pro searchable PDF only).
 
 ## Engine & licenses (commercial use OK)
 
@@ -37,16 +43,23 @@ Files are decoded, rendered and recognized in the browser tab and are never uplo
 index.html              Tool (language picker, dropzone, progress, results) + landing page
 faq.html                Full FAQ (15 Q&A + FAQPage JSON-LD)
 about.html              Story, technology, languages, limits, roadmap
-privacy.html            Privacy policy (no uploads, cache, network requests)
+privacy.html            Privacy policy (no uploads, cache, network requests, cookies/consent, Gumroad license)
+image-to-text.html      Long-tail SEO page: image to text
+screenshot-to-text.html Long-tail SEO page: screenshot to text
+scanned-pdf-to-text.html Long-tail SEO page: scanned PDF to text
+pdf-to-text.html        Long-tail SEO page: PDF to text
+korean-ocr-online.html  Long-tail SEO page: Korean OCR online
 404.html                Not-found page
-assets/app.js           OCR pipeline (image prep, pdf.js rendering, Tesseract worker pool, results, downloads)
+google3191348b2681486b.html  Google Search Console verification file
+assets/app.js           OCR pipeline (image prep, pdf.js rendering, Tesseract worker pool, results, Pro batch/ZIP/searchable PDF/JSON, license)
+assets/consent.js       Cookie consent banner (Consent Mode v2)
 assets/style.css        Dark emerald/lime theme (no external fonts or CSS libraries)
 assets/favicon.svg      Logo
 assets/og-image.png     1200×630 social preview
 assets/vendor/          Bundled pdf.js 5.7.284 (pdf.min.mjs, pdf.worker.min.mjs)
 robots.txt, sitemap.xml, .nojekyll
 tests/make_fixtures.py  Generates the synthetic English / Korean / PDF fixtures
-tests/fixtures/         sample-en.png, sample-ko.png, sample-dark.png, sample-scan.pdf, sample-text.pdf
+tests/fixtures/         sample-en.png, sample-ko.png, sample-dark.png, sample-wrap.png, sample-scan.pdf, sample-text.pdf
 tests/e2e.py            Local end-to-end test (headless Chromium + real OCR)
 tests/test_live.py      Live smoke test against GitHub Pages
 ```
@@ -81,4 +94,5 @@ LD_LIBRARY_PATH=/workspace/.tmp/sysroot/usr/lib/x86_64-linux-gnu python3 tests/t
 ## Testing notes
 
 - `tests/make_fixtures.py` renders the fixtures with Pillow using the system fonts Noto Sans CJK KR / Liberation Sans. Fixtures are committed so the tests do not depend on fonts.
-- The local test checks every request: methods must all be `GET` (upload count = 0), and hosts must be limited to the local server + `cdn.jsdelivr.net`.
+- The local test checks every request: no document upload requests (only GA collect pings and mocked Gumroad license verification POSTs are allowed), and hosts are limited to the local server, `cdn.jsdelivr.net`, Google Analytics and the mocked `api.gumroad.com`.
+- Pro tests mock `https://api.gumroad.com/v2/licenses/verify` (invalid key → error, valid key → Pro unlocked, persisted in `localStorage.textorbit_pro_license`) and verify the searchable PDF text layer by reading the downloaded file back with pdf.js.
