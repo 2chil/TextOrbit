@@ -596,15 +596,15 @@ async def test_static_and_mobile(page, ctx):
 
     robots = await (await ctx.request.get(BASE + "robots.txt")).text()
     check("robots.txt allows crawling and points to the sitemap",
-          "Allow: /" in robots and "https://2chil.github.io/TextOrbit/sitemap.xml" in robots)
+          "Allow: /" in robots and "https://textorbit.runlocaltools.com/sitemap.xml" in robots)
 
     sm_text = await (await ctx.request.get(BASE + "sitemap.xml")).text()
     try:
         tree = ET.fromstring(sm_text)
         locs = [e.text for e in tree.iter() if e.tag.endswith("loc")]
         check("sitemap.xml is valid and lists home + 5 long-tail + faq/about/privacy (9 URLs)",
-              len(locs) == 9 and "https://2chil.github.io/TextOrbit/" in locs
-              and all(f"https://2chil.github.io/TextOrbit/{p}" in locs for p in SEO_PAGES)
+              len(locs) == 9 and "https://textorbit.runlocaltools.com/" in locs
+              and all(f"https://textorbit.runlocaltools.com/{p}" in locs for p in SEO_PAGES)
               and any(x.endswith("/privacy.html") for x in locs),
               str(locs))
     except Exception as e:
@@ -624,7 +624,7 @@ async def test_static_and_mobile(page, ctx):
     index_html = await (await ctx.request.get(BASE)).text()
     check("index has WebApplication + FAQPage JSON-LD", "WebApplication" in index_html and "FAQPage" in index_html)
     check("index has canonical URL and OG image",
-          '<link rel="canonical" href="https://2chil.github.io/TextOrbit/"' in index_html and "assets/og-image.png" in index_html)
+          '<link rel="canonical" href="https://textorbit.runlocaltools.com/"' in index_html and "assets/og-image.png" in index_html)
     check("index carries Consent Mode v2 + GA4 G-QWVEWHZT72 + consent.js",
           index_html.count(GA_MEASUREMENT_ID) >= 2 and "'consent', 'default'" in index_html
           and "analytics_storage: 'denied'" in index_html and 'src="assets/consent.js"' in index_html)
@@ -987,7 +987,7 @@ async def test_seo_pages(browser, base):
         txt = await r.text() if r.status == 200 else ""
         check(f"SEO page {path}: HTTP 200", r.status == 200, f"status={r.status}")
         check(f"SEO page {path}: canonical, GA4 snippet, consent.js",
-              f'<link rel="canonical" href="https://2chil.github.io/TextOrbit/{path}"' in txt
+              f'<link rel="canonical" href="https://textorbit.runlocaltools.com/{path}"' in txt
               and txt.count(GA_MEASUREMENT_ID) >= 2 and "'consent', 'default'" in txt
               and "analytics_storage: 'denied'" in txt and 'src="assets/consent.js"' in txt)
         ok_ld, faq_n = False, 0

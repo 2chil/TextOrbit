@@ -1,6 +1,6 @@
 # TextOrbit — Free On-Device OCR (Image & Scanned PDF → Text)
 
-**Live site:** https://2chil.github.io/TextOrbit/
+**Live site:** https://textorbit.runlocaltools.com/
 
 TextOrbit extracts editable text from images, screenshots and multi-page scanned PDFs entirely inside your browser. No uploads, no sign-up, no watermark, no daily limit — just text you can copy or download as `.txt` / `.md`. Optional **TextOrbit Pro** ($9 one-time lifetime license, [Gumroad](https://2chil.gumroad.com/l/textorbit-pro)) adds batch OCR + ZIP download, searchable PDF export, structured JSON export and layout cleanup.
 

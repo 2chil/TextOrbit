@@ -2,7 +2,7 @@
 """Live smoke + real-OCR + Pro test for TextOrbit on GitHub Pages.
 
 Runs real English, Korean and 2-page scanned PDF OCR against
-https://2chil.github.io/TextOrbit/ in headless Chromium and verifies:
+https://textorbit.runlocaltools.com/ in headless Chromium and verifies:
 
   * pages/assets served with HTTP 200 (home, 5 long-tail SEO pages, consent.js, GSC file)
   * GA4 + Consent Mode v2 banner (Decline), GA events pushed to dataLayer
@@ -11,7 +11,7 @@ https://2chil.github.io/TextOrbit/ in headless Chromium and verifies:
   * Pro UI live: locked gate opens the modal; Gumroad license verify is mocked to activate
     Pro; searchable PDF (English / Korean / scanned PDF) read back with pdf.js;
     JSON export; batch OCR + ZIP (manifest, txt/md/json/searchable pdf)
-  * only GET requests to 2chil.github.io + cdn.jsdelivr.net (0 document uploads);
+  * only GET requests to textorbit.runlocaltools.com + cdn.jsdelivr.net (0 document uploads);
     POSTs only to GA collect and the mocked Gumroad license verify endpoint
   * zero JS / console errors and zero failed requests
   * no cookies while analytics consent is declined; only consent/license localStorage keys
@@ -34,14 +34,14 @@ import zipfile
 
 from playwright.async_api import async_playwright
 
-BASE = "https://2chil.github.io/TextOrbit/"
+BASE = "https://textorbit.runlocaltools.com/"
 SITE = pathlib.Path(__file__).resolve().parent.parent
 FIX = SITE / "tests" / "fixtures"
 SHOTS = SITE.parent / "screenshots"
 SHOTS.mkdir(parents=True, exist_ok=True)
 
 ALLOWED_HOSTS = {
-    "2chil.github.io", "cdn.jsdelivr.net",
+    "textorbit.runlocaltools.com", "cdn.jsdelivr.net",
     "www.googletagmanager.com", "googletagmanager.com",
     "www.google-analytics.com", "google-analytics.com",
     "region1.google-analytics.com", "analytics.google.com",
@@ -119,7 +119,7 @@ async def read_pdf_text(page, pdf_bytes):
         """async (b64) => {
           const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
           const pdfjs = await import('/TextOrbit/assets/vendor/pdf.min.mjs');
-          pdfjs.GlobalWorkerOptions.workerSrc = 'https://2chil.github.io/TextOrbit/assets/vendor/pdf.worker.min.mjs';
+          pdfjs.GlobalWorkerOptions.workerSrc = 'https://textorbit.runlocaltools.com/assets/vendor/pdf.worker.min.mjs';
           const doc = await pdfjs.getDocument({ data: bin }).promise;
           const texts = [];
           for (let i = 1; i <= doc.numPages; i++) {
@@ -180,16 +180,16 @@ async def main():
 
         robots = await (await ctx.request.get(BASE + "robots.txt")).text()
         check("live robots.txt points to the live sitemap",
-              "Allow: /" in robots and "https://2chil.github.io/TextOrbit/sitemap.xml" in robots)
+              "Allow: /" in robots and "https://textorbit.runlocaltools.com/sitemap.xml" in robots)
         sitemap = await (await ctx.request.get(BASE + "sitemap.xml")).text()
         check("live sitemap.xml lists home + 5 long-tail + faq/about/privacy (9 URLs)",
-              sitemap.count("<loc>") == 9 and "https://2chil.github.io/TextOrbit/</loc>" in sitemap
-              and all(f"https://2chil.github.io/TextOrbit/{s}</loc>" in sitemap for s in SEO_PAGES),
+              sitemap.count("<loc>") == 9 and "https://textorbit.runlocaltools.com/</loc>" in sitemap
+              and all(f"https://textorbit.runlocaltools.com/{s}</loc>" in sitemap for s in SEO_PAGES),
               f"{sitemap.count('<loc>')} urls")
         home_html = await (await ctx.request.get(BASE)).text()
         check("live HTML has canonical, OG image, WebApplication + FAQPage JSON-LD",
-              'rel="canonical" href="https://2chil.github.io/TextOrbit/"' in home_html
-              and "https://2chil.github.io/TextOrbit/assets/og-image.png" in home_html
+              'rel="canonical" href="https://textorbit.runlocaltools.com/"' in home_html
+              and "https://textorbit.runlocaltools.com/assets/og-image.png" in home_html
               and "WebApplication" in home_html and "FAQPage" in home_html)
         check("live HTML carries Consent Mode v2 + GA4 G-QWVEWHZT72 + consent.js, no ad scripts",
               home_html.count(GA_MEASUREMENT_ID) >= 2 and "'consent', 'default'" in home_html
@@ -201,7 +201,7 @@ async def main():
         sem = await ctx.request.get(BASE + "image-to-text.html")
         seo_txt = await sem.text()
         check("live SEO page image-to-text.html has canonical, FAQPage JSON-LD and GA snippet",
-              sem.status == 200 and 'rel="canonical" href="https://2chil.github.io/TextOrbit/image-to-text.html"' in seo_txt
+              sem.status == 200 and 'rel="canonical" href="https://textorbit.runlocaltools.com/image-to-text.html"' in seo_txt
               and "FAQPage" in seo_txt and GA_MEASUREMENT_ID in seo_txt and "assets/consent.js" in seo_txt)
 
         # ---------- Load home ----------
@@ -449,19 +449,19 @@ async def main():
               not non_ga_writes, f"methods={methods} other={non_ga_writes[:2]}")
         http_requests = [r for r in requests if r["url"].startswith("http")]
         hosts = sorted(set(r["url"].split("/")[2] for r in http_requests))
-        check("live: only 2chil.github.io, cdn.jsdelivr.net, Google Analytics and mocked Gumroad verify contacted",
-              set(hosts) <= ALLOWED_HOSTS and "2chil.github.io" in hosts, str(hosts))
+        check("live: only textorbit.runlocaltools.com, cdn.jsdelivr.net, Google Analytics and mocked Gumroad verify contacted",
+              set(hosts) <= ALLOWED_HOSTS and "textorbit.runlocaltools.com" in hosts, str(hosts))
         gumroad_reqs = [(r["method"], r["url"]) for r in requests if "api.gumroad.com" in r["url"]]
         check("live: Gumroad API contacted only via the mocked license verify endpoint",
               all(m == "POST" and u.split("?")[0] == GUMROAD_VERIFY_URL for m, u in gumroad_reqs) and len(gumroad_reqs) == 2,
               f"{len(gumroad_reqs)} requests")
-        check("live: app assets served from 2chil.github.io",
+        check("live: app assets served from textorbit.runlocaltools.com",
               any(r["url"].startswith(BASE + "assets/app.js") for r in requests))
         check("live: Tesseract engine + language packs came from jsDelivr",
               any("tesseract.js@7.0.0/dist/tesseract.min.js" in r["url"] for r in requests)
               and any("@tesseract.js-data/eng/" in r["url"] for r in requests)
               and any("@tesseract.js-data/kor/" in r["url"] for r in requests))
-        check("live: pdf.js worker served from 2chil.github.io",
+        check("live: pdf.js worker served from textorbit.runlocaltools.com",
               any(r["url"].startswith(BASE) and "pdf.worker.min.mjs" in r["url"] for r in requests))
         check("live: pdf-lib + fontkit + NanumGothic font loaded from jsDelivr for searchable PDF",
               any("pdf-lib@1.17.1" in r["url"] for r in requests)
