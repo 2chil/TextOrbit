@@ -31,6 +31,7 @@ import sys
 import time
 import urllib.parse
 import zipfile
+import csv as csvmod
 
 from playwright.async_api import async_playwright
 
@@ -53,8 +54,15 @@ GUMROAD_VERIFY_URL = "https://api.gumroad.com/v2/licenses/verify"
 GUMROAD_PRODUCT_URL = "https://2chil.gumroad.com/l/textorbit-pro"
 GA_MEASUREMENT_ID = "G-QWVEWHZT72"
 SEO_PAGES = [
-    "image-to-text.html", "screenshot-to-text.html", "scanned-pdf-to-text.html",
-    "pdf-to-text.html", "korean-ocr-online.html",
+    "image-to-text.html", "pdf-ocr-free.html", "screenshot-to-text.html", "scanned-pdf-to-text.html",
+    "pdf-to-text.html", "korean-ocr.html", "japanese-ocr.html",
+]
+HUB_LINKS = [
+    "https://runlocaltools.com/",
+    "https://snipbg.runlocaltools.com/",
+    "https://signlane.runlocaltools.com/",
+    "https://saveimageas.runlocaltools.com/",
+    "https://gridtosheet.runlocaltools.com/",
 ]
 results = []
 
@@ -118,7 +126,7 @@ async def read_pdf_text(page, pdf_bytes):
     res = await page.evaluate(
         """async (b64) => {
           const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-          const pdfjs = await import('/TextOrbit/assets/vendor/pdf.min.mjs');
+          const pdfjs = await import('/assets/vendor/pdf.min.mjs');
           pdfjs.GlobalWorkerOptions.workerSrc = 'https://textorbit.runlocaltools.com/assets/vendor/pdf.worker.min.mjs';
           const doc = await pdfjs.getDocument({ data: bin }).promise;
           const texts = [];
@@ -173,7 +181,7 @@ async def main():
             "robots.txt", "sitemap.xml", "assets/app.js", "assets/style.css", "assets/consent.js",
             "assets/favicon.svg", "assets/og-image.png", "google3191348b2681486b.html",
             "assets/vendor/pdf.min.mjs", "assets/vendor/pdf.worker.min.mjs",
-        ] + SEO_PAGES:
+        ] + SEO_PAGES + ["korean-ocr-online.html"]:
             r = await ctx.request.get(BASE + path)
             check(f"live GET /{path} → 200", r.status == 200, f"status={r.status}")
             await r.dispose()
@@ -182,10 +190,19 @@ async def main():
         check("live robots.txt points to the live sitemap",
               "Allow: /" in robots and "https://textorbit.runlocaltools.com/sitemap.xml" in robots)
         sitemap = await (await ctx.request.get(BASE + "sitemap.xml")).text()
-        check("live sitemap.xml lists home + 5 long-tail + faq/about/privacy (9 URLs)",
-              sitemap.count("<loc>") == 9 and "https://textorbit.runlocaltools.com/</loc>" in sitemap
-              and all(f"https://textorbit.runlocaltools.com/{s}</loc>" in sitemap for s in SEO_PAGES),
+        check("live sitemap.xml lists home + 7 long-tail + faq/about/privacy (11 URLs)",
+              sitemap.count("<loc>") == 11 and "https://textorbit.runlocaltools.com/</loc>" in sitemap
+              and all(f"https://textorbit.runlocaltools.com/{s}</loc>" in sitemap for s in SEO_PAGES)
+              and "korean-ocr-online" not in sitemap,
               f"{sitemap.count('<loc>')} urls")
+        for pg in ["", "faq.html", "about.html", "privacy.html", "404.html", "korean-ocr-online.html"] + SEO_PAGES:
+            pg_txt = await (await ctx.request.get(BASE + pg)).text()
+            check(f"live footer hub links on /{pg} (RunLocalTools + 4 sister tools)",
+                  all(u in pg_txt for u in HUB_LINKS), str([u for u in HUB_LINKS if u not in pg_txt]))
+        redir = await (await ctx.request.get(BASE + "korean-ocr-online.html")).text()
+        check("live korean-ocr-online.html redirects (noindex -> korean-ocr.html)",
+              'rel="canonical" href="https://textorbit.runlocaltools.com/korean-ocr.html"' in redir
+              and 'name="robots" content="noindex, follow"' in redir)
         home_html = await (await ctx.request.get(BASE)).text()
         check("live HTML has canonical, OG image, WebApplication + FAQPage JSON-LD",
               'rel="canonical" href="https://textorbit.runlocaltools.com/"' in home_html
@@ -216,7 +233,7 @@ async def main():
         check("live language picker has 102 languages",
               await page.locator("#langPrimary option").count() == 102)
         check("live app.js hook present", await page.evaluate("window.__TEXTORBIT__.name") == "TextOrbit")
-        check("live app version is 1.1.0", await page.evaluate("window.__TEXTORBIT__.version") == "1.1.0")
+        check("live app version is 1.2.0", await page.evaluate("window.__TEXTORBIT__.version") == "1.2.0")
 
         await page.wait_for_function("() => typeof window.gtag === 'function'", timeout=10000)
         dl0 = await ga_consent_entries(page)
@@ -266,6 +283,10 @@ async def main():
         await page.wait_for_function("() => !document.getElementById('proModal').hidden", timeout=5000)
         check("live locked Searchable PDF button opens the Pro modal",
               await page.is_visible("#proModal") and await page.get_attribute("#modalBuyBtn", "href") == GUMROAD_PRODUCT_URL)
+        ev_modal = await ga_events(page)
+        check("live pro_cta_click fires when a gated Pro feature opens the modal",
+              any(e["name"] == "pro_cta_click" and (e.get("params") or {}).get("cta") == "gate" for e in ev_modal),
+              str([e for e in ev_modal if e["name"] == "pro_cta_click"]))
         await page.screenshot(path=str(SHOTS / "live-pro-modal.png"))
 
         verify_calls = []
@@ -316,6 +337,16 @@ async def main():
         check("live JSON export has metadata, text and line boxes",
               fname_json == "sample-en-ocr.json" and jd.get("app") == "TextOrbit" and jd.get("file") == "sample-en.png"
               and len(jd["pages"][0].get("lines", [])) >= 5)
+        fname_csv, csv_bytes = await click_and_download_bytes(page, "#btnCsv")
+        csv_rows = list(csvmod.DictReader(io.StringIO(csv_bytes.decode("utf-8-sig"))))
+        check("live CSV export filename and columns",
+              fname_csv == "sample-en-ocr.csv" and csv_rows
+              and list(csv_rows[0].keys()) == ["file", "page", "line", "source", "words", "confidence", "x0", "y0", "x1", "y1", "text"],
+              f"rows={len(csv_rows)} cols={list(csv_rows[0].keys()) if csv_rows else []}")
+        check("live CSV export has page, words, confidence and invoice text",
+              len(csv_rows) >= 5 and all(int(r["words"]) >= 1 and float(r["confidence"]) >= 80 for r in csv_rows)
+              and any(has_en(r["text"], "Invoice No: 2026-128") for r in csv_rows),
+              str(csv_rows[0] if csv_rows else ""))
 
         # ---------- Korean + English image ----------
         print("\n[live: Korean + English image OCR]", flush=True)
@@ -414,24 +445,24 @@ async def main():
         (SHOTS / "live-batch.zip").write_bytes(zip_bytes)
         zf = zipfile.ZipFile(io.BytesIO(zip_bytes))
         names = sorted(zf.namelist())
-        expected = ["index.md", "manifest.json", "sample-en-searchable.pdf", "sample-en.json", "sample-en.md", "sample-en.txt",
-                    "sample-ko-searchable.pdf", "sample-ko.json", "sample-ko.md", "sample-ko.txt"]
-        check("live ZIP holds index.md, manifest.json and .txt/.md/.json/-searchable.pdf per file", names == expected, str(names))
+        expected = ["index.md", "manifest.json", "sample-en-searchable.pdf", "sample-en.csv", "sample-en.json", "sample-en.md", "sample-en.txt",
+                    "sample-ko-searchable.pdf", "sample-ko.csv", "sample-ko.json", "sample-ko.md", "sample-ko.txt"]
+        check("live ZIP holds index.md, manifest.json and .txt/.md/.json/.csv/-searchable.pdf per file", names == expected, str(names))
         check("live ZIP passes CRC check", zf.testzip() is None)
         check("live ZIP sample-en.txt + sample-ko.txt carry the OCR text",
               has_en(zf.read("sample-en.txt").decode("utf-8"), "Invoice No: 2026-128")
               and has_ko(zf.read("sample-ko.txt").decode("utf-8"), "한글 인식 테스트 문서입니다."))
         manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
-        check("live manifest.json lists 2 files with searchable PDFs",
-              len(manifest.get("files", [])) == 2 and all(f["searchablePdf"] == "included" for f in manifest["files"]))
+        check("live manifest.json lists 2 files with searchable PDFs and CSV output",
+              len(manifest.get("files", [])) == 2 and all(f["searchablePdf"] == "included" and f["outputs"].count(next(o for o in f["outputs"] if o.endswith(".csv"))) == 1 for f in manifest["files"]))
         res_zip_ko = await read_pdf_text(page, zf.read("sample-ko-searchable.pdf"))
         check("live ZIP sample-ko-searchable.pdf Korean text layer readable",
               has_ko(" ".join(res_zip_ko["texts"]), "한글 인식 테스트 문서입니다."))
         ev = await ga_events(page)
         ev_names = {e["name"] for e in ev}
-        check("live GA4 events collected (ocr, copy, downloads, pro, batch, zip)",
-              {"ocr_start", "ocr_complete", "copy_text", "download_txt", "pro_gate_click", "pro_activate",
-               "searchable_pdf_download", "json_download", "batch_start", "batch_complete", "zip_download"} <= ev_names,
+        check("live GA4 events collected (ocr, copy, downloads, text_export, pro_cta_click, pro, batch, zip)",
+              {"ocr_start", "ocr_complete", "copy_text", "download_txt", "text_export", "pro_cta_click", "pro_gate_click", "pro_activate",
+               "searchable_pdf_download", "json_download", "csv_download", "batch_start", "batch_complete", "zip_download"} <= ev_names,
               str(sorted(ev_names)))
         await page.click("#btnBatchClear")
         await page.click("#tabSingle")

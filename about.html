@@ -87,7 +87,7 @@
       <li><strong>Images:</strong> your image is decoded locally. Small images are enlarged up to about 1400 px on the long side so the letters are big enough for Tesseract; transparent PNGs are flattened onto white; a screenshot with a dark background is inverted automatically so the engine sees dark ink on paper.</li>
       <li><strong>PDFs:</strong> pdf.js opens the file in the tab and checks each page for embedded text. Pages with a real text layer are read directly. Scanned pages are rendered to a high-resolution canvas (≈200 DPI) and sent to OCR. Each page is processed one at a time.</li>
       <li><strong>OCR:</strong> Tesseract.js runs Tesseract’s LSTM model in a Web Worker via WebAssembly, entirely on your CPU. The engine and the language pack you choose (a few megabytes) are downloaded once from jsDelivr and cached in your browser.</li>
-      <li><strong>Output:</strong> you get an editable text box per page, a confidence score, one-click copy, and .txt / Markdown downloads. With Pro you can also export a searchable PDF (via pdf-lib), structured JSON, or ZIP a whole batch of files.</li>
+      <li><strong>Output:</strong> you get an editable text box per page, a confidence score, one-click copy, and .txt / Markdown downloads. With Pro you can also export a searchable PDF (via pdf-lib), structured CSV or JSON, or ZIP a whole batch of files.</li>
     </ol>
 
     <div class="note">
@@ -118,7 +118,7 @@
     <h2>What is available today</h2>
     <ul>
       <li><strong>Free:</strong> OCR for images (PNG, JPG, WebP, GIF, BMP, AVIF) and multi-page scanned PDFs, 102 languages plus a second language, upscaling and dark-mode inversion, editable per-page text, confidence score, copy, .txt and .md download — unlimited, with no account.</li>
-      <li><strong>Pro ($9 one-time, lifetime license):</strong> batch OCR of up to 30 images and PDFs with one-click ZIP download (.txt, Markdown, JSON and searchable PDF), searchable PDF export with an invisible OCR text layer, structured JSON export with line boxes, and layout cleanup. <a href="index.html#pro">See the Pro section</a> or <a href="https://2chil.gumroad.com/l/textorbit-pro" rel="noopener">buy on Gumroad</a>.</li>
+      <li><strong>Pro ($9 one-time, lifetime license):</strong> batch OCR of up to 30 images and PDFs with one-click ZIP download (.txt, Markdown, CSV, JSON and searchable PDF), searchable PDF export with an invisible OCR text layer, structured CSV and JSON export with words, confidence and line boxes, and layout cleanup. <a href="index.html#pro">See the Pro section</a> or <a href="https://2chil.gumroad.com/l/textorbit-pro" rel="noopener">buy on Gumroad</a>.</li>
     </ul>
 
     <h2>Next on the roadmap</h2>
@@ -156,10 +156,12 @@
           <h4>Free OCR tools</h4>
           <ul>
             <li><a href="image-to-text.html">Image to text</a></li>
+            <li><a href="pdf-ocr-free.html">Free PDF OCR</a></li>
             <li><a href="screenshot-to-text.html">Screenshot to text</a></li>
             <li><a href="scanned-pdf-to-text.html">Scanned PDF to text</a></li>
             <li><a href="pdf-to-text.html">PDF to text</a></li>
-            <li><a href="korean-ocr-online.html">Korean OCR online</a></li>
+            <li><a href="korean-ocr.html">Korean OCR</a></li>
+            <li><a href="japanese-ocr.html">Japanese OCR</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -168,6 +170,16 @@
             <li><a href="faq.html">FAQ</a></li>
             <li><a href="about.html">About TextOrbit</a></li>
             <li><a href="privacy.html">Privacy Policy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>RunLocalTools</h4>
+          <ul>
+            <li><a href="https://runlocaltools.com/" rel="noopener">RunLocalTools — all local tools</a></li>
+            <li><a href="https://snipbg.runlocaltools.com/" rel="noopener">SnipBG — Background remover</a></li>
+            <li><a href="https://signlane.runlocaltools.com/" rel="noopener">SignLane — Fill &amp; sign PDFs</a></li>
+            <li><a href="https://saveimageas.runlocaltools.com/" rel="noopener">Save Image As — Image converter</a></li>
+            <li><a href="https://gridtosheet.runlocaltools.com/" rel="noopener">GridToSheet — Web tables to Excel</a></li>
           </ul>
         </div>
         <div class="footer-col">

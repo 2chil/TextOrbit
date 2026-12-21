@@ -128,7 +128,7 @@ const TESSERACT_VERSION = '7.0.0';
 const TESSERACT_CDN = `https://cdn.jsdelivr.net/npm/tesseract.js@${TESSERACT_VERSION}/dist/tesseract.min.js`;
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
 const MAX_IMAGE_PIXELS = 4200; // cap the long side we send to OCR (memory safety)
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 
 /* ---------- TextOrbit Pro (Gumroad lifetime license) ---------- */
 const GUMROAD_PRODUCT_URL = 'https://2chil.gumroad.com/l/textorbit-pro';
@@ -218,8 +218,10 @@ const els = {
   // result Pro exports
   btnPdf: $('#btnPdf'),
   btnJson: $('#btnJson'),
+  btnCsv: $('#btnCsv'),
   pdfProPill: $('#pdfProPill'),
   jsonProPill: $('#jsonProPill'),
+  csvProPill: $('#csvProPill'),
   // batch
   batchProPill: $('#batchProPill'),
   batchLocked: $('#batchLocked'),
@@ -735,6 +737,7 @@ function bindEvents() {
   els.btnMd?.addEventListener('click', () => downloadText('md'));
   els.btnPdf?.addEventListener('click', downloadSearchablePdf);
   els.btnJson?.addEventListener('click', downloadJson);
+  els.btnCsv?.addEventListener('click', downloadCsv);
 
   // Mode tabs (Single file / Batch OCR)
   els.tabSingle?.addEventListener('click', () => switchMode('single'));
@@ -743,7 +746,11 @@ function bindEvents() {
 
   // Pro license UI
   document.querySelectorAll('[data-open-pro]').forEach((b) => b.addEventListener('click', () => openProModal('activate_button')));
-  document.querySelectorAll('[data-pro-buy]').forEach((a) => a.addEventListener('click', () => track('pro_upgrade_click', { location: a.dataset.proBuy || 'unknown' })));
+  document.querySelectorAll('[data-pro-buy]').forEach((a) => a.addEventListener('click', () => {
+    const location = a.dataset.proBuy || 'unknown';
+    track('pro_upgrade_click', { location });
+    track('pro_cta_click', { location, cta: 'buy' });
+  }));
   els.btnProClose?.addEventListener('click', closeProModal);
   els.proModal?.addEventListener('click', (e) => { if (e.target === els.proModal) closeProModal(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && els.proModal && !els.proModal.hidden) closeProModal(); });
@@ -1137,6 +1144,7 @@ function renderResult() {
   els.btnMd.disabled = allEmpty;
   if (els.btnPdf) els.btnPdf.disabled = allEmpty;
   if (els.btnJson) els.btnJson.disabled = allEmpty;
+  if (els.btnCsv) els.btnCsv.disabled = allEmpty;
   updateResultStats();
 }
 
@@ -1256,6 +1264,7 @@ function downloadText(kind) {
   const mime = kind === 'md' ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8';
   triggerBlobDownload(new Blob([content], { type: mime }), filename);
   track(kind === 'md' ? 'download_md' : 'download_txt', { pages: state.pages.length, pro: false });
+  track('text_export', { format: kind, pages: state.pages.length, pro: false });
   showToast(`Downloaded ${filename}`);
 }
 
@@ -1608,6 +1617,47 @@ function downloadJson() {
   const filename = `${safeBaseName(state.meta.file)}-ocr.json`;
   triggerBlobDownload(new Blob([content], { type: 'application/json;charset=utf-8' }), filename);
   track('json_download', { pages: state.pages.length, pro: true });
+  track('text_export', { format: 'json', pages: state.pages.length, pro: true });
+  showToast(`Downloaded ${filename}`);
+}
+
+/* ---------- Structured CSV export (Pro) ---------- */
+function csvCell(value) {
+  const s = value == null ? '' : String(value);
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function buildCsvFor(pages, meta, avgConfidence) {
+  const rows = [[
+    'file', 'page', 'line', 'source', 'words', 'confidence', 'x0', 'y0', 'x1', 'y1', 'text',
+  ]];
+  pages.forEach((p, i) => {
+    const source = p.source === 'pdf' ? 'embedded_text' : 'ocr';
+    const lines = (p.lines && p.lines.length)
+      ? p.lines
+      : [{ text: p.text, confidence: p.confidence, bbox: null }];
+    lines.forEach((l, li) => {
+      const b = l.bbox || {};
+      const lineText = String(l.text || '').replace(/\r?\n+/g, ' ').trim();
+      const conf = l.confidence != null ? l.confidence : (p.confidence != null ? p.confidence : '');
+      rows.push([
+        meta.file, i + 1, li + 1, source, countWords(lineText), conf,
+        b.x0 == null ? '' : Math.round(b.x0), b.y0 == null ? '' : Math.round(b.y0),
+        b.x1 == null ? '' : Math.round(b.x1), b.y1 == null ? '' : Math.round(b.y1), lineText,
+      ]);
+    });
+  });
+  return '\uFEFF' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
+
+function downloadCsv() {
+  if (!state.meta || !state.pages.length) return;
+  if (!requirePro('csv_export')) return;
+  const content = buildCsvFor(state.pages, state.meta, state.avgConfidence);
+  const filename = `${safeBaseName(state.meta.file)}-ocr.csv`;
+  triggerBlobDownload(new Blob([content], { type: 'text/csv;charset=utf-8' }), filename);
+  track('csv_download', { pages: state.pages.length, pro: true });
+  track('text_export', { format: 'csv', pages: state.pages.length, pro: true });
   showToast(`Downloaded ${filename}`);
 }
 
@@ -1712,6 +1762,7 @@ function applyProState() {
   setProPill(els.batchProPill, on);
   setProPill(els.pdfProPill, on);
   setProPill(els.jsonProPill, on);
+  setProPill(els.csvProPill, on);
   setProPill(els.cleanupProPill, on);
   if (!on && els.layoutCleanup) els.layoutCleanup.checked = false;
   if (els.proState) els.proState.classList.toggle('is-active', on);
@@ -1812,6 +1863,7 @@ function initPro() {
 function openProModal(source) {
   if (!els.proModal) return;
   if (source) track('pro_gate_click', { location: source });
+  if (source) track('pro_cta_click', { location: source, cta: 'gate' });
   els.proModal.hidden = false;
   requestAnimationFrame(() => els.proModal.classList.add('open'));
   document.body.classList.add('modal-open');
@@ -2198,10 +2250,11 @@ async function downloadBatchZip() {
       const langs = it.langs || [];
       const avg = averageConfidence(it.pages);
       const textOut = combinePagesText(it.pages);
-      const outputs = [`${base}.txt`, `${base}.md`, `${base}.json`];
+      const outputs = [`${base}.txt`, `${base}.md`, `${base}.json`, `${base}.csv`];
       entries.push({ name: `${base}.txt`, data: encoder.encode(textOut + '\n') });
       entries.push({ name: `${base}.md`, data: encoder.encode(buildMarkdownFor(it.pages, { file: it.name, langs })) });
       entries.push({ name: `${base}.json`, data: encoder.encode(buildJsonFor(it.pages, { file: it.name, kind: it.kind, langs }, avg)) });
+      entries.push({ name: `${base}.csv`, data: encoder.encode(buildCsvFor(it.pages, { file: it.name, kind: it.kind, langs }, avg)) });
       let pdfState = includePdf ? 'error' : 'not_requested';
       if (includePdf) {
         try {

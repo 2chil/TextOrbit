@@ -59,7 +59,7 @@
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Any (web browser)",
       "browserRequirements": "Modern browser with WebAssembly (Chrome, Edge, Firefox, Safari)",
-      "softwareVersion": "1.1.0",
+      "softwareVersion": "1.2.0",
       "offers": [
         { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free" },
         { "@type": "Offer", "name": "TextOrbit Pro — Lifetime License", "price": "9", "priceCurrency": "USD", "url": "https://2chil.gumroad.com/l/textorbit-pro" }
@@ -72,7 +72,7 @@
         "Optional second language for mixed-language documents",
         "One-click copy, .txt and .md download",
         "Pro: batch OCR for up to 30 files with one-click ZIP download",
-        "Pro: searchable PDF export with an invisible OCR text layer, JSON export and layout cleanup",
+        "Pro: searchable PDF export with an invisible OCR text layer, CSV/JSON export and layout cleanup",
         "Unlimited free use, no sign-up, no watermark"
       ]
     },
@@ -112,7 +112,7 @@
         {
           "@type": "Question",
           "name": "What is TextOrbit Pro?",
-          "acceptedAnswer": { "@type": "Answer", "text": "TextOrbit Pro is an optional one-time $9 lifetime license for batch workflows: batch-OCR up to 30 images and PDFs at once and download every result in one ZIP (.txt, Markdown, structured JSON and searchable PDF), export a searchable PDF with an invisible OCR text layer, and apply layout cleanup that joins wrapped lines and hyphenated words. The free tool stays free and unlimited." }
+          "acceptedAnswer": { "@type": "Answer", "text": "TextOrbit Pro is an optional one-time $9 lifetime license for batch workflows: batch-OCR up to 30 images and PDFs at once and download every result in one ZIP (.txt, Markdown, structured CSV and JSON and searchable PDF), export a searchable PDF with an invisible OCR text layer, and apply layout cleanup that joins wrapped lines and hyphenated words. The free tool stays free and unlimited." }
         }
       ]
     }
@@ -283,6 +283,7 @@
               <button type="button" class="btn btn-ghost" id="btnMd">Download .md</button>
               <button type="button" class="btn btn-ghost" id="btnPdf">Searchable PDF <span class="pill pill-pro" id="pdfProPill">Pro</span></button>
               <button type="button" class="btn btn-ghost" id="btnJson">Download .json <span class="pill pill-pro" id="jsonProPill">Pro</span></button>
+              <button type="button" class="btn btn-ghost" id="btnCsv">Download .csv <span class="pill pill-pro" id="csvProPill">Pro</span></button>
               <span class="spacer"></span>
               <button type="button" class="btn btn-ghost" id="btnNew">New file</button>
             </div>
@@ -309,10 +310,10 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
               </span>
               <h3>Batch OCR, searchable PDFs &amp; structured export</h3>
-              <p>OCR up to 30 images and PDFs in one queue on your device, then download every result in a single ZIP — .txt, Markdown, structured JSON and a searchable PDF for each file.</p>
+              <p>OCR up to 30 images and PDFs in one queue on your device, then download every result in a single ZIP — .txt, Markdown, structured CSV/JSON and a searchable PDF for each file.</p>
               <ul class="lock-list">
                 <li>Batch OCR — up to 30 images &amp; PDFs per run, page by page</li>
-                <li>One-click ZIP download: .txt, .md, .json and searchable PDF per file</li>
+                <li>One-click ZIP download: .txt, .md, .json, .csv and searchable PDF per file</li>
                 <li>Searchable PDF export with an invisible OCR text layer (single &amp; batch)</li>
                 <li>Layout cleanup that joins wrapped lines and hyphenated words</li>
                 <li>$9 one-time · lifetime license · works on every device you use</li>
@@ -339,7 +340,7 @@
                 </div>
                 <div class="batch-settings">
                   <label class="check-row"><input type="checkbox" id="batchIncludePdf" checked /> <span>Include searchable PDFs in the ZIP</span></label>
-                  <p class="batch-note">Each file in the ZIP gets <code>.txt</code>, <code>.md</code>, <code>.json</code> and — when checked — <code>-searchable.pdf</code>. Pages that already have a text layer are kept as they are.</p>
+                  <p class="batch-note">Each file in the ZIP gets <code>.txt</code>, <code>.md</code>, <code>.json</code>, <code>.csv</code> and — when checked — <code>-searchable.pdf</code>. Pages that already have a text layer are kept as they are.</p>
                   <div class="batch-actions">
                     <button type="button" class="btn btn-ghost" id="btnBatchClear" disabled>Clear list</button>
                     <button type="button" class="btn btn-primary" id="btnBatchStart" disabled>Start OCR</button>
@@ -364,7 +365,7 @@
           </div>
         </div>
       </div>
-      <p class="tool-foot-note">Free &amp; unlimited · Images (PNG, JPG, WebP) and multi-page PDFs · Your files never leave this tab · Optional <a href="#pro">Pro ($9 lifetime)</a> for batch OCR, searchable PDF &amp; JSON</p>
+      <p class="tool-foot-note">Free &amp; unlimited · Images (PNG, JPG, WebP) and multi-page PDFs · Your files never leave this tab · Optional <a href="#pro">Pro ($9 lifetime)</a> for batch OCR, searchable PDF &amp; CSV/JSON</p>
     </div>
   </section>
 
@@ -488,7 +489,7 @@
         </details>
         <details class="faq-item">
           <summary>What is TextOrbit Pro?</summary>
-          <div class="faq-a"><p>TextOrbit Pro is an optional one-time $9 lifetime license for batch workflows: batch-OCR up to 30 images and PDFs at once and download every result in one ZIP (.txt, Markdown, structured JSON and searchable PDF), export a searchable PDF with an invisible OCR text layer, and apply layout cleanup that joins wrapped lines and hyphenated words. The free tool stays free and unlimited.</p></div>
+          <div class="faq-a"><p>TextOrbit Pro is an optional one-time $9 lifetime license for batch workflows: batch-OCR up to 30 images and PDFs at once and download every result in one ZIP (.txt, Markdown, structured CSV and JSON and searchable PDF), export a searchable PDF with an invisible OCR text layer, and apply layout cleanup that joins wrapped lines and hyphenated words. The free tool stays free and unlimited.</p></div>
         </details>
       </div>
       <p style="text-align:center;margin-top:22px"><a href="faq.html">Read all questions →</a></p>
@@ -506,7 +507,7 @@
         <div class="pro-card">
           <span class="soon soon-live">Included</span>
           <h3>Batch OCR + ZIP</h3>
-          <p>Add up to 30 images and PDFs at once, OCR them all on your device in one queue, and download every result in a single ZIP — .txt, Markdown, JSON and searchable PDF.</p>
+          <p>Add up to 30 images and PDFs at once, OCR them all on your device in one queue, and download every result in a single ZIP — .txt, Markdown, CSV, JSON and searchable PDF.</p>
         </div>
         <div class="pro-card">
           <span class="soon soon-live">Included</span>
@@ -515,8 +516,8 @@
         </div>
         <div class="pro-card">
           <span class="soon soon-live">Included</span>
-          <h3>Structured JSON &amp; layout cleanup</h3>
-          <p>Export per-page text, confidence and line boxes as JSON, and tidy wrapped lines and hyphenated words automatically before export.</p>
+          <h3>Structured CSV/JSON &amp; layout cleanup</h3>
+          <p>Export per-page text, words, confidence and line boxes as CSV or JSON, and tidy wrapped lines and hyphenated words automatically before export.</p>
         </div>
       </div>
 
@@ -541,13 +542,17 @@
     <div class="container">
       <div class="section-head">
         <span class="kicker">Free guides &amp; tools</span>
-        <h2>Image, screenshot, PDF and Korean OCR</h2>
+        <h2>Image, screenshot, PDF, Korean &amp; Japanese OCR</h2>
         <p>Task-specific pages with tips — every one uses the same free on-device OCR tool.</p>
       </div>
       <div class="grid-3">
         <a class="card guide-card" href="image-to-text.html">
           <h3>Image to text</h3>
           <p>Convert PNG, JPG and WebP photos or pictures into editable text with on-device OCR.</p>
+        </a>
+        <a class="card guide-card" href="pdf-ocr-free.html">
+          <h3>Free PDF OCR</h3>
+          <p>OCR text-layer and scanned PDFs free in your browser — no upload and no page limit.</p>
         </a>
         <a class="card guide-card" href="screenshot-to-text.html">
           <h3>Screenshot to text</h3>
@@ -559,11 +564,15 @@
         </a>
         <a class="card guide-card" href="pdf-to-text.html">
           <h3>PDF to text</h3>
-          <p>Extract text from text-layer and scanned PDFs, then download .txt, Markdown or JSON.</p>
+          <p>Extract text from text-layer and scanned PDFs, then download .txt, Markdown, CSV or JSON.</p>
         </a>
-        <a class="card guide-card" href="korean-ocr-online.html">
-          <h3>Korean OCR online</h3>
+        <a class="card guide-card" href="korean-ocr.html">
+          <h3>Korean OCR</h3>
           <p>Read Korean (Hangul) and mixed Korean + English documents from images and PDFs.</p>
+        </a>
+        <a class="card guide-card" href="japanese-ocr.html">
+          <h3>Japanese OCR</h3>
+          <p>Read Japanese (Kanji, Hiragana, Katakana) and mixed Japanese + English documents from images and PDFs.</p>
         </a>
       </div>
     </div>
@@ -587,9 +596,7 @@
     <div class="footer-grid">
       <div class="footer-brand">
         <a class="brand" href="index.html" aria-label="TextOrbit home">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#06100c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>
-          </span>
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#06100c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></span>
           <span>Text<em>Orbit</em></span>
         </a>
         <p>Free, private, in-browser OCR for images and scanned PDFs. Your documents stay on your device.</p>
@@ -607,10 +614,12 @@
           <h4>Free OCR tools</h4>
           <ul>
             <li><a href="image-to-text.html">Image to text</a></li>
+            <li><a href="pdf-ocr-free.html">Free PDF OCR</a></li>
             <li><a href="screenshot-to-text.html">Screenshot to text</a></li>
             <li><a href="scanned-pdf-to-text.html">Scanned PDF to text</a></li>
             <li><a href="pdf-to-text.html">PDF to text</a></li>
-            <li><a href="korean-ocr-online.html">Korean OCR online</a></li>
+            <li><a href="korean-ocr.html">Korean OCR</a></li>
+            <li><a href="japanese-ocr.html">Japanese OCR</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -619,6 +628,16 @@
             <li><a href="faq.html">FAQ</a></li>
             <li><a href="about.html">About TextOrbit</a></li>
             <li><a href="privacy.html">Privacy Policy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>RunLocalTools</h4>
+          <ul>
+            <li><a href="https://runlocaltools.com/" rel="noopener">RunLocalTools — all local tools</a></li>
+            <li><a href="https://snipbg.runlocaltools.com/" rel="noopener">SnipBG — Background remover</a></li>
+            <li><a href="https://signlane.runlocaltools.com/" rel="noopener">SignLane — Fill &amp; sign PDFs</a></li>
+            <li><a href="https://saveimageas.runlocaltools.com/" rel="noopener">Save Image As — Image converter</a></li>
+            <li><a href="https://gridtosheet.runlocaltools.com/" rel="noopener">GridToSheet — Web tables to Excel</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -649,7 +668,7 @@
     <ul class="modal-features">
       <li>Batch OCR — up to 30 images &amp; PDFs per run + one-click ZIP download</li>
       <li>Searchable PDF export — original pages with an invisible OCR text layer</li>
-      <li>Structured JSON export and layout cleanup for wrapped lines</li>
+      <li>Structured CSV &amp; JSON export and layout cleanup for wrapped lines</li>
       <li>The free single-file OCR tool stays free forever</li>
     </ul>
     <div class="modal-buy-row">

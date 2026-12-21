@@ -40,6 +40,7 @@ import time
 import urllib.parse
 import xml.etree.ElementTree as ET
 import zipfile
+import csv as csvmod
 
 from playwright.async_api import async_playwright
 
@@ -62,10 +63,19 @@ GUMROAD_PRODUCT_URL = "https://2chil.gumroad.com/l/textorbit-pro"
 GA_MEASUREMENT_ID = "G-QWVEWHZT72"
 SEO_PAGES = [
     "image-to-text.html",
+    "pdf-ocr-free.html",
     "screenshot-to-text.html",
     "scanned-pdf-to-text.html",
     "pdf-to-text.html",
-    "korean-ocr-online.html",
+    "korean-ocr.html",
+    "japanese-ocr.html",
+]
+HUB_LINKS = [
+    "https://runlocaltools.com/",
+    "https://snipbg.runlocaltools.com/",
+    "https://signlane.runlocaltools.com/",
+    "https://saveimageas.runlocaltools.com/",
+    "https://gridtosheet.runlocaltools.com/",
 ]
 results = []
 
@@ -384,8 +394,12 @@ async def test_english_image(page, ctx, requests):
     await clean_shot(page, SHOTS / "e2e-result-en.png")
     ev = await ga_events(page)
     ev_names = {e["name"] for e in ev}
-    check("GA4 events ocr_start, ocr_complete, copy_text, download_txt, download_md sent",
-          {"ocr_start", "ocr_complete", "copy_text", "download_txt", "download_md"} <= ev_names, str(sorted(ev_names)))
+    check("GA4 events ocr_start, ocr_complete, copy_text, download_txt, download_md, text_export sent",
+          {"ocr_start", "ocr_complete", "copy_text", "download_txt", "download_md", "text_export"} <= ev_names, str(sorted(ev_names)))
+    check("text_export fired for txt and md with format",
+          any(e["name"] == "text_export" and (e.get("params") or {}).get("format") == "txt" for e in ev)
+          and any(e["name"] == "text_export" and (e.get("params") or {}).get("format") == "md" for e in ev),
+          str([e for e in ev if e["name"] == "text_export"]))
     ocr_done = next((e for e in ev if e["name"] == "ocr_complete"), None)
     check("ocr_complete event carries kind=image and a confidence value",
           bool(ocr_done) and (ocr_done.get("params") or {}).get("kind") == "image" and (ocr_done.get("params") or {}).get("confidence", 0) >= 85,
@@ -587,8 +601,8 @@ async def test_static_and_mobile(page, ctx):
         "/assets/favicon.svg", "/assets/og-image.png", "/assets/consent.js",
         "/google3191348b2681486b.html",
         "/assets/vendor/pdf.min.mjs", "/assets/vendor/pdf.worker.min.mjs",
-        "/image-to-text.html", "/screenshot-to-text.html", "/scanned-pdf-to-text.html",
-        "/pdf-to-text.html", "/korean-ocr-online.html",
+        "/image-to-text.html", "/pdf-ocr-free.html", "/screenshot-to-text.html", "/scanned-pdf-to-text.html",
+        "/pdf-to-text.html", "/korean-ocr.html", "/japanese-ocr.html", "/korean-ocr-online.html",
     ]:
         r = await ctx.request.get(BASE + path.lstrip("/"))
         check(f"GET {path} → 200", r.status == 200, f"status={r.status}")
@@ -602,13 +616,28 @@ async def test_static_and_mobile(page, ctx):
     try:
         tree = ET.fromstring(sm_text)
         locs = [e.text for e in tree.iter() if e.tag.endswith("loc")]
-        check("sitemap.xml is valid and lists home + 5 long-tail + faq/about/privacy (9 URLs)",
-              len(locs) == 9 and "https://textorbit.runlocaltools.com/" in locs
+        check("sitemap.xml is valid and lists home + 7 long-tail + faq/about/privacy (11 URLs)",
+              len(locs) == 11 and "https://textorbit.runlocaltools.com/" in locs
               and all(f"https://textorbit.runlocaltools.com/{p}" in locs for p in SEO_PAGES)
-              and any(x.endswith("/privacy.html") for x in locs),
+              and any(x.endswith("/faq.html") for x in locs) and any(x.endswith("/about.html") for x in locs)
+              and any(x.endswith("/privacy.html") for x in locs)
+              and not any("korean-ocr-online" in x for x in locs),
               str(locs))
     except Exception as e:
         check("sitemap.xml is valid", False, str(e))
+
+    redirect_txt = await (await ctx.request.get(BASE + "korean-ocr-online.html")).text()
+    check("korean-ocr-online.html is a noindex redirect to korean-ocr.html",
+          'rel="canonical" href="https://textorbit.runlocaltools.com/korean-ocr.html"' in redirect_txt
+          and 'name="robots" content="noindex, follow"' in redirect_txt and "korean-ocr.html" in redirect_txt)
+    for pg in ["/", "faq.html", "about.html", "privacy.html", "404.html", "korean-ocr-online.html"] + SEO_PAGES:
+        pg_txt = await (await ctx.request.get(BASE + pg.lstrip("/"))).text()
+        check(f"footer hub links on {pg or '/'} (RunLocalTools + 4 sister tools)",
+              all(u in pg_txt for u in HUB_LINKS),
+              str([u for u in HUB_LINKS if u not in pg_txt]))
+    err_txt = await (await ctx.request.get(BASE + "404.html")).text()
+    check("404.html uses root-relative assets on the custom domain (no /TextOrbit/ paths)",
+          "/TextOrbit/" not in err_txt and 'href="/assets/style.css"' in err_txt and 'src="/assets/consent.js"' in err_txt)
 
     faq_html = await (await ctx.request.get(BASE + "faq.html")).text()
     m = re.search(r'<script type="application/ld\+json">(.*?)</script>', faq_html, re.S)
@@ -666,7 +695,7 @@ async def test_static_and_mobile(page, ctx):
     await page.goto(BASE, wait_until="domcontentloaded")
     await page.wait_for_function("window.__TEXTORBIT__ && window.__TEXTORBIT__.ready")
     check("TextOrbit JS hook is ready", await page.evaluate("window.__TEXTORBIT__.name") == "TextOrbit")
-    check("TextOrbit version is 1.1.0", await page.evaluate("window.__TEXTORBIT__.version") == "1.1.0")
+    check("TextOrbit version is 1.2.0", await page.evaluate("window.__TEXTORBIT__.version") == "1.2.0")
     lang_count = await page.locator("#langPrimary option").count()
     check("language picker offers 102 languages", lang_count == 102, f"{lang_count} options")
     for code in ["kor", "jpn", "chi_sim", "chi_tra", "eng", "spa", "fra", "deu", "ara", "hin"]:
@@ -737,6 +766,12 @@ async def test_pro_gate_and_license(page, base):
     buy_href = await page.get_attribute("#proBuyBtn", "href")
     buy_text = await page.inner_text("#proBuyBtn")
     check("Pro section shows real Gumroad buy link ($9)", buy_href == GUMROAD_PRODUCT_URL and "$9" in buy_text, f"{buy_text} -> {buy_href}")
+    await page.evaluate("() => { const a = document.getElementById('proBuyBtn'); a.addEventListener('click', (e) => e.preventDefault()); a.click(); }")
+    ev_buy = await ga_events(page)
+    check("pro_cta_click + pro_upgrade_click sent when a Gumroad buy CTA is clicked",
+          any(e["name"] == "pro_cta_click" and (e.get("params") or {}).get("location") == "section" and (e.get("params") or {}).get("cta") == "buy" for e in ev_buy)
+          and any(e["name"] == "pro_upgrade_click" and (e.get("params") or {}).get("location") == "section" for e in ev_buy),
+          str([e for e in ev_buy if e["name"] in ("pro_cta_click", "pro_upgrade_click")]))
     body_text = (await page.inner_text("body")).lower()
     check("no 'coming soon' / 'not on sale' wording remains", "coming soon" not in body_text and "not on sale" not in body_text)
     await page.click("#tabBatch")
@@ -796,6 +831,9 @@ async def test_pro_gate_and_license(page, base):
     check("pro_activate GA4 event sent with result=success", any((e.get("params") or {}).get("result") == "success" for e in act_ev), str(act_ev))
     gate_ev = [e for e in ev if e["name"] == "pro_gate_click"]
     check("pro_gate_click GA4 event sent when locked features are opened", len(gate_ev) >= 1, str(gate_ev))
+    cta_ev = [e for e in ev if e["name"] == "pro_cta_click"]
+    check("pro_cta_click GA4 event sent for gated Pro CTA (activate_button)",
+          any((e.get("params") or {}).get("location") == "activate_button" and (e.get("params") or {}).get("cta") == "gate" for e in cta_ev), str(cta_ev))
     await page.click("#btnProClose")
 
     print("[run] reloading: Pro license should persist …", flush=True)
@@ -839,10 +877,29 @@ async def test_pro_exports(page):
           has_en(p0.get("text", ""), "Invoice No: 2026-128") and (p0.get("confidence") or 0) >= 85
           and p0.get("words", 0) > 5 and len(p0.get("lines", [])) >= 5,
           f"conf={p0.get('confidence')} lines={len(p0.get('lines', []))}")
+    fname_csv, csv_bytes = await click_and_download_bytes(page, "#btnCsv")
+    check("CSV export filename is sample-en-ocr.csv", fname_csv == "sample-en-ocr.csv", fname_csv)
+    csv_text = csv_bytes.decode("utf-8-sig")
+    csv_rows = list(csvmod.DictReader(io.StringIO(csv_text)))
+    check("CSV export has file/page/line/source/words/confidence/bbox/text columns",
+          bool(csv_text) and bool(csv_rows) and list(csv_rows[0].keys()) == ["file", "page", "line", "source", "words", "confidence", "x0", "y0", "x1", "y1", "text"],
+          str(list(csv_rows[0].keys()) if csv_rows else "no rows"))
+    check("CSV export has one row per OCR line with text, words and confidence",
+          len(csv_rows) >= 5 and all(r["file"] == "sample-en.png" and r["page"] == "1" and int(r["words"]) >= 1 for r in csv_rows)
+          and all(float(r["confidence"]) >= 80 for r in csv_rows)
+          and any(has_en(r["text"], "Invoice No: 2026-128") for r in csv_rows)
+          and any(has_en(r["text"], "Total amount: $148.50") for r in csv_rows),
+          f"rows={len(csv_rows)} first={csv_rows[0] if csv_rows else ''}")
+    csv_parsed = list(csvmod.reader(io.StringIO(csv_text)))
+    check("CSV is well-formed (every row has 11 columns; comma text is quoted)",
+          all(len(r) == 11 for r in csv_parsed), f"widths={sorted({len(r) for r in csv_parsed})}")
     ev = await ga_events(page)
-    check("GA4 events searchable_pdf_download + json_download sent",
-          any(e["name"] == "searchable_pdf_download" and (e["params"] or {}).get("pro") is True for e in ev)
-          and any(e["name"] == "json_download" for e in ev), str(sorted({e["name"] for e in ev})))
+    check("GA4 events searchable_pdf_download + json_download + csv_download + text_export sent",
+          any(e["name"] == "searchable_pdf_download" and (e.get("params") or {}).get("pro") is True for e in ev)
+          and any(e["name"] == "json_download" for e in ev) and any(e["name"] == "csv_download" for e in ev)
+          and any(e["name"] == "text_export" and (e.get("params") or {}).get("format") == "csv" for e in ev)
+          and any(e["name"] == "text_export" and (e.get("params") or {}).get("format") == "json" for e in ev),
+          str(sorted({e["name"] for e in ev})))
 
     # --- Korean image -> searchable PDF (NanumGothic text layer)
     await reset_to_idle(page)
@@ -939,9 +996,9 @@ async def test_batch(page):
     (SHOTS / "e2e-batch.zip").write_bytes(zip_bytes)
     zf = zipfile.ZipFile(io.BytesIO(zip_bytes))
     names = sorted(zf.namelist())
-    expected = ["index.md", "manifest.json", "sample-en-searchable.pdf", "sample-en.json", "sample-en.md", "sample-en.txt",
-                "sample-ko-searchable.pdf", "sample-ko.json", "sample-ko.md", "sample-ko.txt"]
-    check("ZIP holds index.md, manifest.json and .txt/.md/.json/-searchable.pdf per file", names == expected, str(names))
+    expected = ["index.md", "manifest.json", "sample-en-searchable.pdf", "sample-en.csv", "sample-en.json", "sample-en.md", "sample-en.txt",
+                "sample-ko-searchable.pdf", "sample-ko.csv", "sample-ko.json", "sample-ko.md", "sample-ko.txt"]
+    check("ZIP holds index.md, manifest.json and .txt/.md/.json/.csv/-searchable.pdf per file", names == expected, str(names))
     check("ZIP passes CRC check", zf.testzip() is None)
     en_txt = zf.read("sample-en.txt").decode("utf-8")
     ko_txt = zf.read("sample-ko.txt").decode("utf-8")
@@ -955,10 +1012,14 @@ async def test_batch(page):
     jd = json.loads(zf.read("sample-en.json").decode("utf-8"))
     check("ZIP sample-en.json is structured JSON with line boxes",
           jd.get("file") == "sample-en.png" and len(jd["pages"][0].get("lines", [])) >= 5)
+    zip_csv = list(csvmod.DictReader(io.StringIO(zf.read("sample-en.csv").decode("utf-8-sig"))))
+    check("ZIP sample-en.csv has page, words, confidence and line text",
+          len(zip_csv) >= 5 and any(has_en(r["text"], "Invoice No: 2026-128") for r in zip_csv)
+          and all(int(r["words"]) >= 1 and float(r["confidence"]) >= 80 for r in zip_csv), f"rows={len(zip_csv)}")
     manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
     check("manifest.json lists both files and their outputs",
           manifest.get("export") == "batch" and len(manifest.get("files", [])) == 2
-          and manifest["files"][0]["searchablePdf"] == "included" and "sample-en-searchable.pdf" in manifest["files"][0]["outputs"],
+          and manifest["files"][0]["searchablePdf"] == "included" and "sample-en-searchable.pdf" in manifest["files"][0]["outputs"] and "sample-en.csv" in manifest["files"][0]["outputs"],
           str(manifest.get("files", [{}])[0])[:170])
     index_md = zf.read("index.md").decode("utf-8")
     check("index.md summarises the batch",
@@ -971,7 +1032,8 @@ async def test_batch(page):
     check("GA4 zip_download event sent with file_count=2",
           any(e["name"] == "zip_download" and (e["params"] or {}).get("file_count") == 2 for e in ev))
     check("all OCR + export GA4 events were collected after reload",
-          {"ocr_start", "ocr_complete", "searchable_pdf_download", "json_download", "batch_start", "batch_complete", "zip_download"} <= {e["name"] for e in ev},
+          {"ocr_start", "ocr_complete", "searchable_pdf_download", "json_download", "csv_download", "text_export",
+           "batch_start", "batch_complete", "zip_download"} <= {e["name"] for e in ev},
           str(sorted({e["name"] for e in ev})))
     await page.click("#btnBatchClear")
     check("Clear list empties the batch", await page.evaluate("window.__TEXTORBIT__.batch.items.length") == 0)
