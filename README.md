@@ -51,6 +51,7 @@ scanned-pdf-to-text.html Long-tail SEO page: scanned PDF to text
 pdf-to-text.html        Long-tail SEO page: PDF to text
 korean-ocr.html         Long-tail SEO page: Korean OCR
 japanese-ocr.html       Long-tail SEO page: Japanese OCR
+ocr-space-alternative.html  Long-tail SEO page: OCR.space alternative
 korean-ocr-online.html  noindex redirect to korean-ocr.html (old slug)
 404.html                Not-found page
 google3191348b2681486b.html  Google Search Console verification file

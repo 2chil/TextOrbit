@@ -4,7 +4,7 @@
 Runs real English, Korean and 2-page scanned PDF OCR against
 https://textorbit.runlocaltools.com/ in headless Chromium and verifies:
 
-  * pages/assets served with HTTP 200 (home, 5 long-tail SEO pages, consent.js, GSC file)
+  * pages/assets served with HTTP 200 (home, 8 long-tail SEO pages, consent.js, GSC file)
   * GA4 + Consent Mode v2 banner (Decline), GA events pushed to dataLayer
   * real OCR text for English image, Korean+English image and a 2-page scanned PDF
   * copy + .txt download work live
@@ -56,6 +56,7 @@ GA_MEASUREMENT_ID = "G-QWVEWHZT72"
 SEO_PAGES = [
     "image-to-text.html", "pdf-ocr-free.html", "screenshot-to-text.html", "scanned-pdf-to-text.html",
     "pdf-to-text.html", "korean-ocr.html", "japanese-ocr.html",
+    "ocr-space-alternative.html",
 ]
 HUB_LINKS = [
     "https://runlocaltools.com/",
@@ -190,8 +191,8 @@ async def main():
         check("live robots.txt points to the live sitemap",
               "Allow: /" in robots and "https://textorbit.runlocaltools.com/sitemap.xml" in robots)
         sitemap = await (await ctx.request.get(BASE + "sitemap.xml")).text()
-        check("live sitemap.xml lists home + 7 long-tail + faq/about/privacy (11 URLs)",
-              sitemap.count("<loc>") == 11 and "https://textorbit.runlocaltools.com/</loc>" in sitemap
+        check("live sitemap.xml lists home + 8 long-tail + faq/about/privacy (12 URLs)",
+              sitemap.count("<loc>") == 12 and "https://textorbit.runlocaltools.com/</loc>" in sitemap
               and all(f"https://textorbit.runlocaltools.com/{s}</loc>" in sitemap for s in SEO_PAGES)
               and "korean-ocr-online" not in sitemap,
               f"{sitemap.count('<loc>')} urls")

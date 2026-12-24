@@ -69,6 +69,7 @@ SEO_PAGES = [
     "pdf-to-text.html",
     "korean-ocr.html",
     "japanese-ocr.html",
+    "ocr-space-alternative.html",
 ]
 HUB_LINKS = [
     "https://runlocaltools.com/",
@@ -602,7 +603,7 @@ async def test_static_and_mobile(page, ctx):
         "/google3191348b2681486b.html",
         "/assets/vendor/pdf.min.mjs", "/assets/vendor/pdf.worker.min.mjs",
         "/image-to-text.html", "/pdf-ocr-free.html", "/screenshot-to-text.html", "/scanned-pdf-to-text.html",
-        "/pdf-to-text.html", "/korean-ocr.html", "/japanese-ocr.html", "/korean-ocr-online.html",
+        "/pdf-to-text.html", "/korean-ocr.html", "/japanese-ocr.html", "/ocr-space-alternative.html", "/korean-ocr-online.html",
     ]:
         r = await ctx.request.get(BASE + path.lstrip("/"))
         check(f"GET {path} → 200", r.status == 200, f"status={r.status}")
@@ -616,8 +617,8 @@ async def test_static_and_mobile(page, ctx):
     try:
         tree = ET.fromstring(sm_text)
         locs = [e.text for e in tree.iter() if e.tag.endswith("loc")]
-        check("sitemap.xml is valid and lists home + 7 long-tail + faq/about/privacy (11 URLs)",
-              len(locs) == 11 and "https://textorbit.runlocaltools.com/" in locs
+        check("sitemap.xml is valid and lists home + 8 long-tail + faq/about/privacy (12 URLs)",
+              len(locs) == 12 and "https://textorbit.runlocaltools.com/" in locs
               and all(f"https://textorbit.runlocaltools.com/{p}" in locs for p in SEO_PAGES)
               and any(x.endswith("/faq.html") for x in locs) and any(x.endswith("/about.html") for x in locs)
               and any(x.endswith("/privacy.html") for x in locs)
